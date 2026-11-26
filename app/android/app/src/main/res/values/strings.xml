@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">오늘부터 골퍼</string>
+    <string name="title_activity_main">오늘부터 골퍼</string>
+    <string name="package_name">com.ohsang.play.golf</string>
+    <string name="custom_url_scheme">com.ohsang.play.golf</string>
+</resources>

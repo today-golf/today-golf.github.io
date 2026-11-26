@@ -1,0 +1,22 @@
+{
+  "appId": "com.ohsang.play.golf",
+  "appName": "오늘부터 골퍼",
+  "webDir": "www",
+  "backgroundColor": "#0f2a1c",
+  "ios": {
+    "contentInset": "never",
+    "backgroundColor": "#0f2a1c",
+    "scrollEnabled": false,
+    "limitsNavigationsToAppBoundDomains": false,
+    "allowsLinkPreview": false
+  },
+  "android": {
+    "backgroundColor": "#0f2a1c"
+  },
+  "plugins": {
+    "AdMob": {},
+    "StatusBar": {
+      "overlaysWebView": true
+    }
+  }
+}

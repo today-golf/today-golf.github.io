@@ -1,0 +1,14 @@
+name = "golf-api"
+main = "src/index.ts"
+compatibility_date = "2026-10-01"
+
+# 서버 주소: https://api.ohsangplay.com/golf (오상플레이 공용 API 도메인을 앱마다 경로로 나눠 쓴다)
+# /golf는 src/routing.ts가 떼고 처리한다.
+routes = [
+  { pattern = "api.ohsangplay.com/golf/*", zone_name = "ohsangplay.com" },
+]
+workers_dev = true
+
+[vars]
+# 서버를 쓸 수 있는 웹 주소. https://localhost(안드로이드 앱), capacitor://localhost(iOS 앱)
+ALLOWED_ORIGINS = "https://today-golf.ohsangplay.com,https://today-golf.github.io,http://localhost,http://127.0.0.1,https://localhost,capacitor://localhost"
