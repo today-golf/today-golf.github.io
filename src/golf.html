@@ -138,6 +138,37 @@ td.l,th.l{text-align:left;padding-left:8px}
 .book td{font-size:11.5px}
 .howto{font-size:12.5px;line-height:1.6;background:#fff;border-radius:12px;padding:10px 12px}
 .howto p{margin:4px 0}
+.big small{font-family:'Noto Sans KR',sans-serif;font-size:13px;opacity:.85;margin-left:4px}
+.big.alt{background:linear-gradient(#ffb547,#f0931c);box-shadow:0 4px 0 #b06508;margin-top:10px}
+.coinbar{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:4px 0 6px}
+.coinbar .coin{font-size:20px}.coinbar b{font-family:'Black Han Sans';font-size:22px;color:#b07a00}.coinbar small{color:var(--muted)}
+.coinbar .prog{margin-left:auto;font-size:12px;color:var(--muted)}
+.sheethead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.sheethead .back{width:38px;height:38px;border-radius:12px;background:#fff;border:2px solid var(--line);font-size:22px;color:var(--deep);line-height:1}
+.sheethead span,.sheethead>span{min-width:38px;text-align:right}
+.coinmini{font-size:13px;color:#b07a00}.coinmini b{font-family:'Black Han Sans';font-size:17px}
+.chtabs button{font-size:13px;padding:8px 4px}
+.chdesc{font-size:12px;color:var(--muted);margin:8px 2px 10px;line-height:1.5}
+.sgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.scell{aspect-ratio:1/1.12;border-radius:14px;background:#fff;border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink);padding:2px}
+.scell b{font-family:'Black Han Sans';font-size:21px;line-height:1}
+.scell .st{font-size:11px;letter-spacing:-1px;color:#e6a800;height:13px}
+.scell .rw{font-size:9.5px;color:var(--muted)}
+.scell.clear{border-color:#9fd3a9;background:#eef8ef}
+.scell.next{border-color:var(--green);box-shadow:0 3px 0 var(--green);animation:pulse 1.3s infinite alternate}
+.scell.lock{background:#e9e4d4;color:#b2ab98;border-color:#ddd6c1}
+@keyframes pulse{to{transform:translateY(-2px)}}
+.sitheme{background:#fff;border-radius:14px;padding:12px 14px;font-size:14px;line-height:1.55;margin-bottom:10px}
+.sitheme b{display:block;font-size:16px;color:var(--deep);margin-bottom:4px}
+.siinfo{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-bottom:4px}
+.siinfo div{background:#fff;border-radius:12px;padding:9px 11px;font-size:12px;color:var(--muted)}
+.siinfo div b{display:block;font-size:15px;color:var(--ink);margin-top:2px}
+.srstars{text-align:center;font-size:44px;letter-spacing:6px;margin:8px 0 2px;color:#d9d2bd}
+.srstars .on{color:#ffc53d;text-shadow:0 2px 0 #b07a00;display:inline-block;animation:starpop .5s backwards}
+@keyframes starpop{from{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.3)}}
+.srline{text-align:center;font-size:14px;color:var(--muted)}
+.srcoin{text-align:center;margin:10px 0 2px;font-family:'Black Han Sans';font-size:26px;color:#b07a00}
+.srcoin small{font-family:'Noto Sans KR';font-size:12px;color:var(--muted);display:block}
 .legal{text-align:center;margin-top:12px;font-size:11.5px;color:#8a978d}
 .legal a{color:#6b7a70}
 .topbtn{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:10px;background:#0d2016cc;color:#fff;font-weight:900;font-size:14px;z-index:5;border:1px solid #ffffff22}
@@ -181,28 +212,59 @@ td.l,th.l{text-align:left;padding-left:8px}
     <div id="tip"></div>
   </div>
 
-  <!-- 방 만들기 -->
-  <div class="modal on" id="setup"><div class="sheet">
+  <!-- 처음 화면 -->
+  <div class="modal on" id="home"><div class="sheet">
     <div class="title">오늘부터 골퍼</div>
     <div class="sub">바람 · 클럽 · 타점 · 퍼펙트존으로 배우는 골프 첫걸음</div>
-    <div class="field"><label>모드</label>
-      <div class="seg" id="segMode"><button data-v="solo" class="on">혼자하기</button><button data-v="multi">같이하기</button></div>
-      <div id="multiBox" style="display:none">
-        <div class="seg" id="segCount" style="margin-top:8px"><button data-v="2" class="on">2명</button><button data-v="3">3명</button><button data-v="4">4명</button></div>
-        <div class="names" id="names"></div>
-        <div class="hint">한 기기에서 번갈아 쳐요. 모든 인원이 한 번씩 치면 한 턴이 끝나요.</div>
-      </div>
+    <div class="coinbar"><span class="coin">🪙</span><b id="coinTxt">0</b><small>골드</small><span class="prog" id="progTxt"></span></div>
+    <button class="big" id="soloBtn">혼자하기 <small>스테이지</small></button>
+    <button class="big alt" id="multiBtn">같이하기</button>
+    <button class="ghost" id="clubBtn">클럽 성장 <small style="color:#8a978d">· 준비 중</small></button>
+    <button class="ghost" id="bookBtn">클럽 도감 · 게임 방법</button>
+    <div class="legal"><a href="#" data-page="privacy.html">개인정보처리방침</a> · <a href="#" data-page="terms.html">이용약관</a></div>
+  </div></div>
+
+  <!-- 스테이지 목록 -->
+  <div class="modal" id="stages"><div class="sheet">
+    <div class="sheethead"><button class="back" data-go="home">‹</button><div class="title" style="font-size:26px">스테이지</div><span class="coinmini">🪙 <b id="coinTxt2">0</b></span></div>
+    <div class="seg chtabs" id="chTabs"></div>
+    <div class="chdesc" id="chDesc"></div>
+    <div class="sgrid" id="sgrid"></div>
+    <div class="hint">별 1개: 클리어 · 별 2개: 파 이하 · 별 3개: 언더파(버디 이상). 처음 클리어하면 골드 2배!</div>
+  </div></div>
+
+  <!-- 스테이지 안내 -->
+  <div class="modal" id="stageInfo"><div class="sheet">
+    <div class="sheethead"><button class="back" data-go="stages">‹</button><div class="title" style="font-size:28px" id="siTitle">STAGE 1</div><span></span></div>
+    <div class="sitheme" id="siTheme"></div>
+    <div class="siinfo" id="siInfo"></div>
+    <button class="big" id="siStart">시작</button>
+  </div></div>
+
+  <!-- 스테이지 결과 -->
+  <div class="modal" id="stageRes"><div class="sheet">
+    <div class="title" style="font-size:30px" id="srTitle">STAGE CLEAR!</div>
+    <div class="srstars" id="srStars"></div>
+    <div class="srline" id="srLine"></div>
+    <div class="srcoin" id="srCoin"></div>
+    <div style="overflow-x:auto;margin-top:10px"><table id="srTbl"></table></div>
+    <button class="big" id="srNext">다음 스테이지</button>
+    <button class="ghost" id="srRetry">다시 하기</button>
+    <button class="ghost" id="srList">스테이지 목록</button>
+  </div></div>
+
+  <!-- 같이하기 (방 만들기) -->
+  <div class="modal" id="setup"><div class="sheet">
+    <div class="sheethead"><button class="back" data-go="home">‹</button><div class="title" style="font-size:26px">같이하기</div><span></span></div>
+    <div class="field"><label>인원</label>
+      <div class="seg" id="segCount"><button data-v="2" class="on">2명</button><button data-v="3">3명</button><button data-v="4">4명</button></div>
+      <div class="names" id="names"></div>
+      <div class="hint">지금은 한 기기에서 번갈아 쳐요. 방 코드·카톡 초대로 각자 폰에서 치는 온라인 같이하기는 서버 연결 단계에서 붙어요.</div>
     </div>
     <div class="field"><label>홀 수</label>
       <div class="seg" id="segHoles"><button data-v="1">1홀</button><button data-v="3" class="on">3홀</button><button data-v="9">9홀</button><button data-v="18">18홀</button></div>
     </div>
-    <div class="field"><label>클럽 레벨 (테스트용)</label>
-      <div class="seg" id="segLv"><button data-v="1" class="on">Lv1</button><button data-v="2">2</button><button data-v="3">3</button><button data-v="4">4</button><button data-v="5">5</button></div>
-      <div class="hint">레벨이 오를수록 퍼펙트존이 넓어져요. (Lv1 10% → Lv5 20%)</div>
-    </div>
     <button class="big" id="startBtn">방 만들고 시작</button>
-    <button class="ghost" id="bookBtn">클럽 도감 · 게임 방법</button>
-    <div class="legal"><a href="#" data-page="privacy.html">개인정보처리방침</a> · <a href="#" data-page="terms.html">이용약관</a></div>
   </div></div>
 
   <!-- 스코어카드 -->
@@ -213,6 +275,7 @@ td.l,th.l{text-align:left;padding-left:8px}
     <div class="hint" id="cardHint"></div>
     <button class="big" id="cardNext">다음 홀</button>
     <button class="ghost" id="cardClose" style="display:none">닫기</button>
+    <button class="ghost" id="cardQuit" style="display:none;color:#c0392b">그만하고 나가기</button>
   </div></div>
 
   <!-- 클럽 도감 -->
@@ -275,9 +338,54 @@ function inEll(p,e){const dx=p.x-e.x,dy=p.y-e.y,c=Math.cos(e.rot),s=Math.sin(e.r
 
 /* ================== 코스 생성 ================== */
 const PAR_PATTERN=[4,3,5,4,4,3,4,5,4];
+/* ── 혼자하기: 스테이지 ── */
+const CHAPTERS=[
+  {name:'첫 라운드',desc:'퍼펙트존·클럽·퍼팅·벙커… 골프의 기본을 하나씩 익혀요. 바람은 약해요.'},
+  {name:'바람을 읽어라',desc:'맞바람·뒷바람·옆바람. 바람에 맞춰 클럽과 방향을 바꿔야 해요.'},
+  {name:'실전 라운드',desc:'2~3홀을 이어서 쳐요. 바람이 세고, 물과 벙커가 많아져요.'},
+];
+const STAGE_THEMES=[
+  ['퍼펙트존','게이지가 빛나는 퍼펙트존에서 멈추면 CRITICAL! 거리와 방향이 정확해져요.'],
+  ['클럽 고르기','남은 거리에 맞는 클럽을 골라요. 클럽마다 최대 거리가 달라요.'],
+  ['드라이버 티샷','파4는 드라이버로 멀리 보내고, 두 번째 샷으로 그린을 노려요.'],
+  ['그린 위 퍼팅','그린에서는 퍼터! 경사 화살표 쪽으로 공이 휘어요.'],
+  ['벙커 탈출','벙커에 빠지면 샌드웨지(SW). 다른 클럽은 거리가 크게 줄어요.'],
+  ['낮게 굴리기','공 윗부분을 치면 낮게 깔려서 많이 굴러가요.'],
+  ['드로우와 페이드','공 옆을 치면 휘어요. 오른쪽을 치면 왼쪽으로 휘는 드로우.'],
+  ['페널티 구역','물에 빠지면 1벌타. 돌아가는 길이 더 빠를 때도 있어요.'],
+  ['바람 맛보기','바람이 불기 시작해요. 깃발과 나침반으로 바람을 읽어요.'],
+  ['첫 관문','지금까지 배운 걸 모두 써서 보기 이내로 끝내요.'],
+  ['맞바람','맞바람은 뒷바람보다 거리에 더 큰 영향을 줘요. 한 클럽 길게!'],
+  ['뒷바람','뒷바람이면 공이 더 멀리 가요. 한 클럽 짧게 잡아요.'],
+  ['옆바람','바람이 불어오는 쪽을 보고 쳐서 바람에 태워 보내요.'],
+  ['웨지와 바람','로프트가 큰 웨지는 높이 떠서 바람을 많이 타요.'],
+  ['파5 공략','파5는 세 번 만에 그린에 올리는 홀. 무리하지 말고 나눠 가요.'],
+  ['바람 아래로','센 바람엔 공 윗부분을 쳐서 낮게. 바람을 덜 타요.'],
+  ['롱 퍼트','먼 퍼트는 홀 근처에 붙이는 게 먼저예요.'],
+  ['물 넘기기','캐리(날아가는 거리)로 물을 넘겨야 해요. 런은 계산하지 마세요.'],
+  ['바뀌는 바람','한 번 칠 때마다 바람이 바뀔 수 있어요. 매번 다시 확인!'],
+  ['두 번째 관문','센 바람 속에서 보기 이내로 끝내요.'],
+];
+function stageDef(n){
+  const ch=Math.ceil(n/10),i=(n-1)%10;
+  const P1=[3,3,4,3,4,3,4,3,4,4],P2=[4,4,4,3,5,4,3,4,5,5];
+  const holes=ch<3?1:(i<4?2:3);
+  const pars=ch===1?[P1[i]]:ch===2?[P2[i]]:Array.from({length:holes},(_,k)=>[4,3,5,4,4,3,5,4,3][(i*2+k)%9]);
+  const wmin=ch===1?0:ch===2?2+i*.2:4+i*.25, wmax=ch===1?(i<8?.4+i*.25:2.5+(i-8)*.5):ch===2?4.5+i*.25:6.5+i*.3;
+  const th=ch<3?STAGE_THEMES[(ch-1)*10+i]:[`라운드 ${i+1}`,`${holes}홀 연속 라운드. 홀마다 바람과 코스가 달라요.`];
+  return{n,ch,i,holes,pars,wmin,wmax,water:ch===1?(i===7||i===9?1:i<5?0:.3):ch===2?(i===7?1:.5):.7,
+    allow:ch<3?1:holes,base:20+n*10,title:th[0],tip:th[1],seed:(n*7919+13)>>>0};
+}
+const STAGE_COUNT=30;
+const SAVE_KEY='todayGolf.v1';
+let SAVE={coins:0,stars:{}};
+try{const v=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(v&&typeof v==='object')SAVE=Object.assign(SAVE,v)}catch(e){}
+function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}
+function stageUnlocked(n){return n===1||(SAVE.stars[n-1]||0)>0}
 function genCourse(idx){
-  rnd=mulberry32(((Date.now()&0xffffff)^(idx*2654435761))>>>0);
-  const par=idx===0&&G.setup.holes===1?[3,4,5][Math.floor(rnd()*3)]:PAR_PATTERN[(idx+G.parShift)%PAR_PATTERN.length];
+  const ST=G.stage;
+  rnd=mulberry32(ST?((ST.seed+idx*104729)>>>0):(((Date.now()&0xffffff)^(idx*2654435761))>>>0));
+  const par=ST?ST.pars[idx]:idx===0&&G.setup.holes===1?[3,4,5][Math.floor(rnd()*3)]:PAR_PATTERN[(idx+G.parShift)%PAR_PATTERN.length];
   const L=Math.round(par===3?R(125,180):par===4?R(300,385):R(445,505));
   const dog=par===3?R(-8,8):(rnd()<.5?-1:1)*R(.05,.18)*L;
   const gx=par===3?R(-6,6):R(-1,1)*L*.06;
@@ -307,7 +415,7 @@ function genCourse(idx){
     for(let i=0;i<nf;i++){const s=R(200,240)+i*R(-20,25);const {p,t}=atLen(s);const side=rnd()<.5?-1:1;const off=fwHalf+R(-5,2);
       bunkers.push({x:p.x-t.y*off*side,y:p.y+t.x*off*side,rx:R(8,12),ry:R(4,6),rot:Math.atan2(t.y,t.x)})}
   }
-  if(rnd()<.6){
+  if(rnd()<(ST?ST.water:.6)){
     if(par===3){const {p,t}=atLen(total-greenR-R(14,22));waters.push({x:p.x,y:p.y,rx:R(6,9),ry:fwHalf+R(10,18),rot:Math.atan2(t.y,t.x)})}
     else{const s=total*R(.35,.72);const {p,t}=atLen(s);const side=rnd()<.5?-1:1;const off=fwHalf+R(8,16);
       waters.push({x:p.x-t.y*off*side,y:p.y+t.x*off*side,rx:R(16,26),ry:R(9,14),rot:Math.atan2(t.y,t.x)})}
@@ -452,16 +560,17 @@ function predict(p,c){
 /* ================== 게임 흐름 ================== */
 function startGame(){
   const S=G.setup;
-  const names=S.mode==='solo'?['나']:S.names.slice(0,S.count).map((n,i)=>n.trim()||`플레이어${i+1}`);
+  if(G.stage)S.holes=G.stage.holes;
+  const names=G.stage?['나']:S.names.slice(0,S.count).map((n,i)=>n.trim()||`플레이어${i+1}`);
   G.players=names.map((n,i)=>({name:n,color:PCOL[i],scores:[],strokes:0,pos:{x:0,y:0},lie:'tee',done:false}));
   G.honor=G.players.map((_,i)=>i);
   G.parShift=Math.floor(Math.random()*PAR_PATTERN.length);
   G.hi=0;G.started=true;
-  $('#setup').classList.remove('on');
+  closeModals();
   $('#plist').classList.toggle('on',G.players.length>1);
   startHole();
 }
-function rollWind(){const s=Math.pow(Math.random(),1.25)*9;G.wind={dir:Math.random()*Math.PI*2,spd:Math.round(s*10)/10}}
+function rollWind(){const lo=G.stage?G.stage.wmin:0,hi=G.stage?G.stage.wmax:9;const s=lo+Math.pow(Math.random(),1.25)*(hi-lo);G.wind={dir:Math.random()*Math.PI*2,spd:Math.round(s*10)/10}}
 function startHole(){
   G.course=genCourse(G.hi);G.parHist[G.hi]=G.course.par;
   G.players.forEach(p=>{p.strokes=0;p.pos={x:0,y:0};p.lie='tee';p.done=false;p.picked=false});
@@ -469,7 +578,7 @@ function startHole(){
   const C=G.course;
   buildScene();G.shot=null;
   startRound(true);
-  banner(`HOLE ${G.hi+1}`,`PAR ${C.par} · ${Math.round(dist(C.tee,C.pin))}m  ·  바람 ${G.wind.spd.toFixed(1)}m/s`,1600);
+  banner(G.stage?`STAGE ${G.stage.n}${G.stage.holes>1?` · HOLE ${G.hi+1}`:''}`:`HOLE ${G.hi+1}`,`PAR ${C.par} · ${Math.round(dist(C.tee,C.pin))}m  ·  바람 ${G.wind.spd.toFixed(1)}m/s`,1600);
 }
 function startRound(first){
   const act=G.players.map((_,i)=>i).filter(i=>!G.players[i].done);
@@ -586,6 +695,7 @@ function endHole(){
   G.players.forEach(p=>p.scores.push(p.strokes));
   const prev=G.honor.slice();
   G.honor=prev.slice().sort((a,b)=>G.players[a].strokes-G.players[b].strokes);
+  if(G.stage&&G.hi>=G.stage.holes-1){setTimeout(showStageResult,1100);return}
   setTimeout(()=>showCard(false),1100);
 }
 function showCard(peek){
@@ -617,7 +727,7 @@ function showCard(peek){
   $('#cardHint').innerHTML=peek?'':(last?'💡 <b>스코어 용어</b> — 파보다 1타 적으면 버디, 2타 이글, 3타 알바트로스. 1타 많으면 보기, 2타 더블 보기.':(G.players.length>1?'💡 다음 홀은 이번 홀 성적이 가장 좋은 사람이 먼저 쳐요. 이걸 <b>아너(Honor)</b>라고 해요.':'💡 파(Par)는 그 홀을 끝내는 기준 타수예요.'));
   $('#cardNext').style.display=peek?'none':'block';
   $('#cardNext').textContent=last?'다시 하기':'다음 홀';
-  $('#cardClose').style.display=peek?'block':'none';
+  $('#cardClose').style.display=peek?'block':'none';$('#cardQuit').style.display=peek?'block':'none';
   $('#card').classList.add('on');
 }
 G.parHist=[];
@@ -642,7 +752,7 @@ $('#clubs').addEventListener('click',e=>{
 });
 function updateHUD(){
   const C=G.course,p=cur();
-  $('#hTxt').textContent=`HOLE ${G.hi+1}/${G.setup.holes}`;
+  $('#hTxt').textContent=G.stage?`STAGE ${G.stage.n}${G.stage.holes>1?` · ${G.hi+1}/${G.stage.holes}`:''}`:`HOLE ${G.hi+1}/${G.setup.holes}`;
   $('#parTxt').textContent=`PAR ${C.par} · ${Math.round(dist(C.tee,C.pin))}m`;
   if(p){$('#whoDot').style.background=p.color;$('#whoTxt').textContent=p.name;$('#strokeTxt').textContent=`${p.strokes+1}번째 샷 · 현재 ${p.strokes}타`}
   $('#wSpd').textContent=G.wind.spd.toFixed(1)+' m/s';
@@ -1456,21 +1566,78 @@ function render(){
 function seg(id,cb){$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b));cb(b.dataset.v)})}
 function renderNames(){const n=G.setup.count;const cur=[...document.querySelectorAll('#names input')].map(i=>i.value);$('#names').innerHTML=Array.from({length:n},(_,i)=>`<input maxlength="8" value="${esc(cur[i]||G.setup.names[i]||`플레이어${i+1}`)}" data-i="${i}">`).join('')}
 $('#names').addEventListener('input',e=>{if(e.target.dataset.i!=null)G.setup.names[+e.target.dataset.i]=e.target.value});
-seg('#segMode',v=>{G.setup.mode=v;$('#multiBox').style.display=v==='multi'?'block':'none';if(v==='multi')renderNames()});
 seg('#segCount',v=>{G.setup.count=+v;renderNames()});
 seg('#segHoles',v=>G.setup.holes=+v);
-seg('#segLv',v=>G.setup.lv=+v);
 G.setup.names=['플레이어1','플레이어2','플레이어3','플레이어4'];
-$('#startBtn').addEventListener('click',()=>{G.parHist=[];startGame()});
+$('#startBtn').addEventListener('click',()=>{G.parHist=[];G.stage=null;startGame()});
+/* ── 화면 전환 ── */
+const MODALS=['home','stages','stageInfo','stageRes','setup','card','book'];
+function closeModals(){MODALS.forEach(id=>$('#'+id).classList.remove('on'))}
+function showModal(id){closeModals();$('#'+id).classList.add('on')}
+function refreshCoins(){const c=SAVE.coins.toLocaleString();$('#coinTxt').textContent=c;$('#coinTxt2').textContent=c;
+  const cleared=Object.values(SAVE.stars).filter(x=>x>0).length,stars=Object.values(SAVE.stars).reduce((a,b)=>a+b,0);$('#progTxt').textContent=`스테이지 ${cleared}/${STAGE_COUNT} · ★${stars}`}
+function goHome(){G.phase='idle';G.stage=null;refreshCoins();showModal('home')}
+let curCh=1;
+function openStages(ch){
+  if(!ch){ch=1;for(let n=1;n<=STAGE_COUNT;n++)if(stageUnlocked(n))ch=Math.ceil(n/10)}
+  curCh=ch;refreshCoins();
+  $('#chTabs').innerHTML=CHAPTERS.map((c,k)=>`<button data-c="${k+1}" class="${k+1===ch?'on':''}">${k+1}. ${c.name}</button>`).join('');
+  $('#chDesc').textContent=CHAPTERS[ch-1].desc;
+  let nextN=0;for(let n=1;n<=STAGE_COUNT;n++)if(stageUnlocked(n)&&!SAVE.stars[n]){nextN=n;break}
+  let h='';for(let n=(ch-1)*10+1;n<=ch*10;n++){const st=SAVE.stars[n]||0,lock=!stageUnlocked(n),d=stageDef(n);
+    h+=`<button class="scell ${lock?'lock':st?'clear':''} ${n===nextN?'next':''}" data-n="${n}" ${lock?'disabled':''}><b>${lock?'🔒':n}</b><span class="st">${lock?'':'★'.repeat(st)+'☆'.repeat(3-st)}</span><span class="rw">🪙${d.base}</span></button>`}
+  $('#sgrid').innerHTML=h;showModal('stages');
+}
+$('#chTabs').addEventListener('click',e=>{const b=e.target.closest('button');if(b)openStages(+b.dataset.c)});
+$('#sgrid').addEventListener('click',e=>{const b=e.target.closest('.scell');if(b&&!b.disabled)openStageInfo(+b.dataset.n)});
+let pickN=1;
+function openStageInfo(n){
+  pickN=n;const d=stageDef(n),st=SAVE.stars[n]||0,parT=d.pars.reduce((a,b)=>a+b,0);
+  $('#siTitle').textContent=`STAGE ${n}`;
+  $('#siTheme').innerHTML=`<b>${esc(d.title)}</b>${esc(d.tip)}`;
+  $('#siInfo').innerHTML=`<div>코스<b>${d.holes}홀 · PAR ${parT}</b></div><div>바람<b>${d.wmax<1?'거의 없음':`${d.wmin.toFixed(0)}~${d.wmax.toFixed(0)} m/s`}</b></div>
+    <div>클리어 조건<b>${parT+d.allow}타 이내 (${fmtPar(d.allow)})</b></div><div>보상<b>🪙 ${d.base}${st?'':' ×2 첫 클리어'}</b></div>
+    <div style="grid-column:1/-1">내 기록<b>${st?'★'.repeat(st)+'☆'.repeat(3-st):'아직 클리어 전'}</b></div>`;
+  showModal('stageInfo');
+}
+$('#siStart').addEventListener('click',()=>{G.stage=stageDef(pickN);G.parHist=[];startGame()});
+function showStageResult(){
+  const d=G.stage,p=G.players[0],tot=p.scores.reduce((a,b)=>a+b,0),parT=d.pars.reduce((a,b)=>a+b,0),diff=tot-parT;
+  const clear=diff<=d.allow,stars=clear?(diff<=-1?3:diff<=0?2:1):0,prev=SAVE.stars[d.n]||0,first=clear&&!prev;
+  const coins=clear?Math.round(d.base*(1+.3*(stars-1))*(first?2:1)):0;
+  if(clear){SAVE.coins+=coins;SAVE.stars[d.n]=Math.max(prev,stars);saveGame()}
+  $('#srTitle').textContent=clear?(stars===3?'PERFECT!':'STAGE CLEAR!'):'아쉬워요!';
+  $('#srStars').innerHTML=[1,2,3].map(k=>`<span class="${k<=stars?'on':''}" style="animation-delay:${k*.18}s">★</span>`).join('');
+  $('#srLine').innerHTML=`${tot}타 (${fmtPar(diff)}) · 클리어 조건 ${parT+d.allow}타 이내${stars>prev&&prev?' · 별 기록 갱신!':''}`;
+  $('#srCoin').innerHTML=clear?`+${coins} 🪙<small>${first?'첫 클리어 보너스 ×2':'다시 하기 보상'} · 보유 ${SAVE.coins.toLocaleString()}</small>`:`<small>${parT+d.allow}타 이내로 끝내면 클리어예요. 다시 도전해요!</small>`;
+  const pars=d.pars;let h='<tr><th class="l">홀</th>'+pars.map((_,i)=>`<th>${i+1}</th>`).join('')+'<th>합계</th></tr>';
+  h+='<tr><td class="l" style="color:#6b7a70">PAR</td>'+pars.map(x=>`<td style="color:#6b7a70">${x}</td>`).join('')+`<td style="color:#6b7a70">${parT}</td></tr>`;
+  h+='<tr><td class="l">나</td>'+pars.map((pr,i)=>{const s=p.scores[i];return`<td class="${s<pr?'sc-under':s>pr?'sc-over':''}">${s}</td>`}).join('')+`<td><b>${tot}</b></td></tr>`;
+  $('#srTbl').innerHTML=h;
+  const hasNext=clear&&d.n<STAGE_COUNT;$('#srNext').style.display=hasNext?'block':'none';
+  G.phase='idle';showModal('stageRes');
+}
+$('#srNext').addEventListener('click',()=>openStageInfo(G.stage.n+1));
+$('#srRetry').addEventListener('click',()=>{const n=G.stage.n;G.stage=stageDef(n);G.parHist=[];startGame()});
+$('#srList').addEventListener('click',()=>openStages(G.stage?G.stage.ch:undefined));
+$('#soloBtn').addEventListener('click',()=>openStages());
+$('#multiBtn').addEventListener('click',()=>{renderNames();showModal('setup')});
+$('#clubBtn').addEventListener('click',()=>toast('클럽 성장은 다음 업데이트에서 열려요. 지금은 골드를 모아 두세요!',2200));
+document.querySelectorAll('.sheethead .back').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go;if(g==='home')goHome();else if(g==='stages')openStages(curCh)}));
+$('#cardQuit').addEventListener('click',()=>{$('#card').classList.remove('on');goHome()});
+refreshCoins();
 $('#bookBtn').addEventListener('click',()=>$('#book').classList.add('on'));
 document.querySelectorAll('.legal a').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();openPage(a.dataset.page)}));
-// 안드로이드 뒤로가기: 지도·도감·스코어카드 닫기 → 게임 중이면 두 번 눌러 처음 화면 → 처음 화면이면 앱 종료
+// 안드로이드 뒤로가기: 지도·도감·스코어카드 닫기 → 하위 화면은 이전 화면 → 게임 중이면 두 번 눌러 처음 화면 → 처음 화면이면 앱 종료
 if(NATIVE&&NATIVE.App){let lastBack=0;NATIVE.App.addListener('backButton',()=>{
   if($('#mapView').classList.contains('on'))return toggleMap(false);
   if($('#book').classList.contains('on'))return $('#book').classList.remove('on');
   if($('#card').classList.contains('on')&&$('#cardClose').style.display!=='none')return $('#card').classList.remove('on');
-  if($('#setup').classList.contains('on'))return NATIVE.App.exitApp();
-  const now=Date.now();if(now-lastBack<1800){$('#card').classList.remove('on');$('#setup').classList.add('on');G.phase='idle';return}
+  if($('#stageInfo').classList.contains('on'))return showModal('stages');
+  if($('#stages').classList.contains('on')||$('#setup').classList.contains('on'))return goHome();
+  if($('#stageRes').classList.contains('on'))return openStages();
+  if($('#home').classList.contains('on'))return NATIVE.App.exitApp();
+  const now=Date.now();if(now-lastBack<1800)return goHome();
   lastBack=now;toast('한 번 더 누르면 처음 화면으로 가요',1600);
 })}
 $('#bookClose').addEventListener('click',()=>$('#book').classList.remove('on'));
@@ -1478,7 +1645,7 @@ $('#menuBtn').addEventListener('click',()=>{if(G.course)showCard(true)});
 $('#cardClose').addEventListener('click',()=>$('#card').classList.remove('on'));
 $('#cardNext').addEventListener('click',()=>{
   $('#card').classList.remove('on');
-  if(G.hi>=G.setup.holes-1){$('#setup').classList.add('on');return}
+  if(G.hi>=G.setup.holes-1){goHome();return}
   G.hi++;startHole();
 });
 $('#bookTbl').innerHTML='<tr><th class="l">클럽</th><th>로프트</th><th>최대</th><th>바람</th><th class="l">용도</th></tr>'+CLUBS.map(c=>`<tr><td class="l"><b>${c.id}</b> ${c.name}</td><td>${c.loft}°</td><td>${c.putter?'~30m':c.max+'m'}</td><td>${c.putter?'-':'●'.repeat(Math.round(c.wind*4-2))}</td><td class="l">${c.use}</td></tr>`).join('');
