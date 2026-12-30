@@ -10,3 +10,8 @@ GoogleService-Info.plist
 app/www-ads.json
 app/build/
 app/out/
+
+# 디자인 확인 스크린샷
+shots/
+shots-*/
+tools/node_modules/

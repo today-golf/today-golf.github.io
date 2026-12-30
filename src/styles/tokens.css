@@ -1,0 +1,48 @@
+/* ═══ 오늘부터 골퍼 — 화면 디자인 값 (색·글꼴·버튼) ═══
+   화면 UI(HUD·패널·버튼·팝업·게이지·이펙트 글자)의 색과 글꼴은 여기 변수만 바꾸면 돼요.
+   3D 코스·나무·깃발·공·골퍼 옷 색은 src/theme.js 에 있어요. */
+:root{
+  /* 기본 팔레트 */
+  --bg:#0f2a1c;        /* 게임 화면 바탕(진한 초록) */
+  --page-bg:#0a1d13;   /* 화면 바깥(넓은 화면 좌우) */
+  --panel:#f6f1e3;     /* 아래 조작 패널·팝업 바탕(크림) */
+  --card:#ffffff;      /* 패널 안 카드 */
+  --ink:#1d2a22;       /* 글자 */
+  --muted:#6b7a70;     /* 보조 글자 */
+  --line:#ded6bf;      /* 테두리 */
+  --accent:#e94f37;    /* 강조(빨강) */
+  --gold:#ffc53d;      /* 금색(퍼펙트존·별) */
+  --coin:#b07a00;      /* 골드 숫자 */
+  --green:#2f8a4a;     /* 선택 상태·강조 초록 */
+  --deep:#173d29;      /* 제목 글자(진한 초록) */
+  --overlay:#0d2016e8; /* 토스트·배너 바탕 */
+
+  /* 글꼴 */
+  --font-title:'Black Han Sans';                 /* 제목·숫자·버튼 */
+  --font-body:'Noto Sans KR',system-ui,sans-serif; /* 본문 */
+
+  /* 상단 HUD */
+  --hud-top:#123522; --hud-bottom:#0f2a1c;
+
+  /* 3D 화면 뒤 하늘 (위 → 아래) */
+  --sky-top:#7fb8e6; --sky-mid:#bcdcf0; --sky-bottom:#cfe3ee;
+
+  /* 버튼: 위색, 아래색, 그림자 */
+  --btn-swing-top:#ff6a4d; --btn-swing-bottom:#e0442a; --btn-swing-shadow:#a52b17;   /* 스윙 시작 */
+  --btn-stop-top:#ffd23f;  --btn-stop-bottom:#f2a90f;  --btn-stop-shadow:#b57600; --btn-stop-ink:#4a2a00; /* 멈춰! */
+  --btn-main-top:#3aa35b;  --btn-main-bottom:#2a8045;  --btn-main-shadow:#1b5a2f;    /* 큰 초록 버튼 */
+  --btn-alt-top:#ffb547;   --btn-alt-bottom:#f0931c;   --btn-alt-shadow:#b06508;     /* 같이하기(주황) */
+
+  /* 힘 게이지 (아래 → 위) */
+  --gauge-1:#3b6fd8; --gauge-2:#36c27a; --gauge-3:#ffd23f; --gauge-4:#ff5a3c;
+
+  /* CRITICAL! 같은 큰 글자 이펙트 */
+  --fx-crit:var(--gold); --fx-crit-stroke:#5a2a00; --fx-crit-shadow:#8a3b00; --fx-crit-glow:#ffb300;
+  --fx-alt:#ffffff;      --fx-alt-stroke:#1b3d8a;  --fx-alt-glow:#5fd3ff;    /* 파·보기 등 */
+  --fx-bad:#ff6a55;      --fx-bad-stroke:#5a0d00;                            /* OB·퐁당 */
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--page-bg);font-family:var(--font-body);color:var(--ink);overscroll-behavior:none}
+button{font-family:inherit;cursor:pointer;border:0}
+#app{position:relative;max-width:500px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);overflow:hidden;user-select:none;-webkit-user-select:none}
+

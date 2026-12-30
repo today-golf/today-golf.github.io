@@ -1,0 +1,12 @@
+{
+  "name": "golf-tools",
+  "private": true,
+  "type": "module",
+  "description": "디자인 확인용 스크린샷 도구",
+  "scripts": {
+    "shots": "node shots.mjs"
+  },
+  "devDependencies": {
+    "playwright": "^1.49.0"
+  }
+}

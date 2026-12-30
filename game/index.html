@@ -7,19 +7,59 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
 <style>
+/* ═══ 오늘부터 골퍼 — 화면 디자인 값 (색·글꼴·버튼) ═══
+   화면 UI(HUD·패널·버튼·팝업·게이지·이펙트 글자)의 색과 글꼴은 여기 변수만 바꾸면 돼요.
+   3D 코스·나무·깃발·공·골퍼 옷 색은 src/theme.js 에 있어요. */
 :root{
-  --bg:#0f2a1c; --panel:#f6f1e3; --ink:#1d2a22; --muted:#6b7a70; --line:#ded6bf;
-  --accent:#e94f37; --gold:#ffc53d; --green:#2f8a4a; --deep:#173d29;
+  /* 기본 팔레트 */
+  --bg:#0f2a1c;        /* 게임 화면 바탕(진한 초록) */
+  --page-bg:#0a1d13;   /* 화면 바깥(넓은 화면 좌우) */
+  --panel:#f6f1e3;     /* 아래 조작 패널·팝업 바탕(크림) */
+  --card:#ffffff;      /* 패널 안 카드 */
+  --ink:#1d2a22;       /* 글자 */
+  --muted:#6b7a70;     /* 보조 글자 */
+  --line:#ded6bf;      /* 테두리 */
+  --accent:#e94f37;    /* 강조(빨강) */
+  --gold:#ffc53d;      /* 금색(퍼펙트존·별) */
+  --coin:#b07a00;      /* 골드 숫자 */
+  --green:#2f8a4a;     /* 선택 상태·강조 초록 */
+  --deep:#173d29;      /* 제목 글자(진한 초록) */
+  --overlay:#0d2016e8; /* 토스트·배너 바탕 */
+
+  /* 글꼴 */
+  --font-title:'Black Han Sans';                 /* 제목·숫자·버튼 */
+  --font-body:'Noto Sans KR',system-ui,sans-serif; /* 본문 */
+
+  /* 상단 HUD */
+  --hud-top:#123522; --hud-bottom:#0f2a1c;
+
+  /* 3D 화면 뒤 하늘 (위 → 아래) */
+  --sky-top:#7fb8e6; --sky-mid:#bcdcf0; --sky-bottom:#cfe3ee;
+
+  /* 버튼: 위색, 아래색, 그림자 */
+  --btn-swing-top:#ff6a4d; --btn-swing-bottom:#e0442a; --btn-swing-shadow:#a52b17;   /* 스윙 시작 */
+  --btn-stop-top:#ffd23f;  --btn-stop-bottom:#f2a90f;  --btn-stop-shadow:#b57600; --btn-stop-ink:#4a2a00; /* 멈춰! */
+  --btn-main-top:#3aa35b;  --btn-main-bottom:#2a8045;  --btn-main-shadow:#1b5a2f;    /* 큰 초록 버튼 */
+  --btn-alt-top:#ffb547;   --btn-alt-bottom:#f0931c;   --btn-alt-shadow:#b06508;     /* 같이하기(주황) */
+
+  /* 힘 게이지 (아래 → 위) */
+  --gauge-1:#3b6fd8; --gauge-2:#36c27a; --gauge-3:#ffd23f; --gauge-4:#ff5a3c;
+
+  /* CRITICAL! 같은 큰 글자 이펙트 */
+  --fx-crit:var(--gold); --fx-crit-stroke:#5a2a00; --fx-crit-shadow:#8a3b00; --fx-crit-glow:#ffb300;
+  --fx-alt:#ffffff;      --fx-alt-stroke:#1b3d8a;  --fx-alt-glow:#5fd3ff;    /* 파·보기 등 */
+  --fx-bad:#ff6a55;      --fx-bad-stroke:#5a0d00;                            /* OB·퐁당 */
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#0a1d13;font-family:'Noto Sans KR',system-ui,sans-serif;color:var(--ink);overscroll-behavior:none}
+html,body{margin:0;height:100%;background:var(--page-bg);font-family:var(--font-body);color:var(--ink);overscroll-behavior:none}
 button{font-family:inherit;cursor:pointer;border:0}
 #app{position:relative;max-width:500px;height:100dvh;margin:0 auto;display:flex;flex-direction:column;background:var(--bg);overflow:hidden;user-select:none;-webkit-user-select:none}
 
+/* 상단 HUD: 홀·플레이어·바람 나침반, 같이하기 플레이어 칩 */
 /* HUD */
-#hud{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left));background:linear-gradient(#123522,#0f2a1c);color:#fff;border-bottom:1px solid #ffffff14}
+#hud{display:flex;align-items:center;gap:8px;padding:calc(8px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 8px calc(10px + env(safe-area-inset-left));background:linear-gradient(var(--hud-top),var(--hud-bottom));color:#fff;border-bottom:1px solid #ffffff14}
 .hole{display:flex;flex-direction:column;line-height:1.1;min-width:84px}
-.hole b{font-family:'Black Han Sans';font-size:20px;letter-spacing:.5px}
+.hole b{font-family:var(--font-title);font-size:20px;letter-spacing:.5px}
 .hole span{font-size:11px;opacity:.75}
 .who{flex:1;display:flex;flex-direction:column;align-items:center;line-height:1.15;min-width:0}
 .who .nm{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -36,9 +76,10 @@ button{font-family:inherit;cursor:pointer;border:0}
 .pchip .dot{width:8px;height:8px;border-radius:50%}
 .pchip.done{opacity:.5}
 
+/* 3D 화면 위 요소: 힘 게이지, 토스트, 배너, CRITICAL 글자, 지도, 라벨 */
 /* Stage */
 #stage{position:relative;flex:1;min-height:0}
-#stage{background:linear-gradient(#7fb8e6 0%,#bcdcf0 45%,#cfe3ee 60%)}
+#stage{background:linear-gradient(var(--sky-top) 0%,var(--sky-mid) 45%,var(--sky-bottom) 60%)}
 #gl{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 #mini{position:absolute;left:8px;top:8px;width:62px;height:104px;border-radius:10px;border:2px solid #ffffffcc;box-shadow:0 3px 10px #0006;cursor:pointer;z-index:4;background:#24502f}
@@ -52,36 +93,37 @@ button{font-family:inherit;cursor:pointer;border:0}
 #gauge{position:absolute;right:12px;top:50%;transform:translateY(-50%);width:46px;height:62%;max-height:330px;display:none;flex-direction:column;align-items:center;gap:4px;pointer-events:none}
 #gauge.on{display:flex}
 #gauge .cap{font-size:10px;color:#fff;font-weight:900;letter-spacing:.5px;text-shadow:0 1px 2px #000}
-.g-track{position:relative;flex:1;width:26px;border-radius:14px;background:linear-gradient(to top,#3b6fd8,#36c27a 45%,#ffd23f 75%,#ff5a3c);box-shadow:inset 0 0 0 3px #00000055,0 4px 14px #0007;overflow:visible}
+.g-track{position:relative;flex:1;width:26px;border-radius:14px;background:linear-gradient(to top,var(--gauge-1),var(--gauge-2) 45%,var(--gauge-3) 75%,var(--gauge-4));box-shadow:inset 0 0 0 3px #00000055,0 4px 14px #0007;overflow:visible}
 .g-track::after{content:"";position:absolute;inset:3px;border-radius:12px;background:#00000040}
 .g-zone{position:absolute;left:-6px;right:-6px;border-radius:6px;background:#fff8;border:2px solid #fff;box-shadow:0 0 12px var(--gold),inset 0 0 8px var(--gold);z-index:2;animation:zpulse .7s infinite alternate}
 .g-zone span{position:absolute;right:calc(100% + 4px);top:50%;transform:translateY(-50%);font-size:9px;font-weight:900;color:var(--gold);text-shadow:0 1px 2px #000;white-space:nowrap}
 @keyframes zpulse{to{box-shadow:0 0 22px var(--gold),inset 0 0 12px var(--gold)}}
 .g-mark{position:absolute;left:-9px;right:-9px;height:4px;margin-bottom:-2px;background:#fff;border-radius:3px;box-shadow:0 0 0 2px #1d2a22,0 0 8px #fff;z-index:3}
-.g-num{font-family:'Black Han Sans';color:#fff;font-size:18px;text-shadow:0 2px 4px #000;min-height:22px}
+.g-num{font-family:var(--font-title);color:#fff;font-size:18px;text-shadow:0 2px 4px #000;min-height:22px}
 
-#toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-8px);background:#0d2016e8;color:#fff;padding:8px 14px;border-radius:12px;font-size:13.5px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;text-align:center;max-width:88%;box-shadow:0 6px 18px #0006;border:1px solid #ffffff20}
+#toast{position:absolute;left:50%;top:14px;transform:translate(-50%,-8px);background:var(--overlay);color:#fff;padding:8px 14px;border-radius:12px;font-size:13.5px;font-weight:700;opacity:0;transition:.25s;pointer-events:none;text-align:center;max-width:88%;box-shadow:0 6px 18px #0006;border:1px solid #ffffff20}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 #banner{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity .25s}
 #banner.on{opacity:1}
 #banner .bx{background:#0d2016dd;color:#fff;padding:14px 26px;border-radius:18px;text-align:center;border:2px solid #fff3}
-#banner b{font-family:'Black Han Sans';font-size:28px;display:block}
+#banner b{font-family:var(--font-title);font-size:28px;display:block}
 #banner small{font-size:12.5px;opacity:.85}
-#fxText{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;font-family:'Black Han Sans';font-size:54px;color:var(--gold);-webkit-text-stroke:2px #5a2a00;text-shadow:0 4px 0 #8a3b00,0 0 30px #ffb300;opacity:0}
+#fxText{position:absolute;left:0;right:0;top:34%;text-align:center;pointer-events:none;font-family:var(--font-title);font-size:54px;color:var(--fx-crit);-webkit-text-stroke:2px var(--fx-crit-stroke);text-shadow:0 4px 0 var(--fx-crit-shadow),0 0 30px var(--fx-crit-glow);opacity:0}
 #fxText.go{animation:crit 1.1s ease-out forwards}
-#fxText.alt{color:#fff;-webkit-text-stroke:2px #1b3d8a;text-shadow:0 4px 0 #1b3d8a,0 0 26px #5fd3ff}
-#fxText.bad{color:#ff6a55;-webkit-text-stroke:2px #5a0d00;text-shadow:0 4px 0 #5a0d00}
+#fxText.alt{color:var(--fx-alt);-webkit-text-stroke:2px var(--fx-alt-stroke);text-shadow:0 4px 0 var(--fx-alt-stroke),0 0 26px var(--fx-alt-glow)}
+#fxText.bad{color:var(--fx-bad);-webkit-text-stroke:2px var(--fx-bad-stroke);text-shadow:0 4px 0 var(--fx-bad-stroke)}
 @keyframes crit{0%{opacity:0;transform:scale(.3) rotate(-8deg)}18%{opacity:1;transform:scale(1.25) rotate(3deg)}32%{transform:scale(1) rotate(0)}75%{opacity:1}100%{opacity:0;transform:translateY(-30px) scale(1.05)}}
 #fxSub{position:absolute;left:0;right:0;top:calc(34% + 66px);text-align:center;color:#fff;font-weight:900;font-size:15px;text-shadow:0 2px 4px #000;opacity:0;pointer-events:none}
 #fxSub.go{animation:sub 1.3s ease-out forwards}
 @keyframes sub{0%{opacity:0}20%{opacity:1}80%{opacity:1}100%{opacity:0}}
 
+/* 아래 조작 패널: 클럽 칩, 방향·타점·정보, 스윙 버튼, 팁 */
 /* Panel */
 #panel{background:var(--panel);border-radius:18px 18px 0 0;padding:8px 10px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -6px 20px #0006;display:flex;flex-direction:column;gap:7px}
 .clubs{display:flex;gap:6px;overflow-x:auto;padding:2px 1px 4px;scrollbar-width:none}
 .clubs::-webkit-scrollbar{display:none}
 .club{flex:none;width:64px;padding:5px 0 4px;border-radius:12px;background:#fff;border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;line-height:1.1;color:var(--ink)}
-.club b{font-family:'Black Han Sans';font-size:17px}
+.club b{font-family:var(--font-title);font-size:17px}
 .club small{font-size:9.5px;color:var(--muted);white-space:nowrap}
 .club em{font-style:normal;font-size:10.5px;font-weight:700;color:var(--ink)}
 .club i{font-style:normal;font-size:9px;font-weight:900;color:#fff;background:#8aa596;border-radius:6px;padding:0 4px;margin-top:2px}
@@ -102,18 +144,19 @@ button{font-family:inherit;cursor:pointer;border:0}
 .info div{display:flex;justify-content:space-between;gap:4px;white-space:nowrap}
 .info span{color:var(--muted)}
 .info b{overflow:hidden;text-overflow:ellipsis}
-#shotBtn{height:50px;border-radius:14px;background:linear-gradient(#ff6a4d,#e0442a);color:#fff;font-family:'Black Han Sans';font-size:21px;letter-spacing:1px;box-shadow:0 4px 0 #a52b17}
-#shotBtn:active{transform:translateY(2px);box-shadow:0 2px 0 #a52b17}
-#shotBtn.stop{background:linear-gradient(#ffd23f,#f2a90f);color:#4a2a00;box-shadow:0 4px 0 #b57600}
+#shotBtn{height:50px;border-radius:14px;background:linear-gradient(var(--btn-swing-top),var(--btn-swing-bottom));color:#fff;font-family:var(--font-title);font-size:21px;letter-spacing:1px;box-shadow:0 4px 0 var(--btn-swing-shadow)}
+#shotBtn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--btn-swing-shadow)}
+#shotBtn.stop{background:linear-gradient(var(--btn-stop-top),var(--btn-stop-bottom));color:var(--btn-stop-ink);box-shadow:0 4px 0 var(--btn-stop-shadow)}
 #shotBtn:disabled{background:#b9b4a4;box-shadow:0 4px 0 #8f8a7a}
 #tip{font-size:11.5px;color:#4a5a50;background:#ebe4cf;border-radius:10px;padding:6px 9px;line-height:1.4;min-height:34px}
 #tip b{color:var(--green)}
 
+/* 팝업 화면: 처음 화면, 스테이지 목록·안내·결과, 같이하기, 스코어카드, 클럽 도감 */
 /* Modals */
 .modal{position:absolute;inset:0;background:#06140ccc;display:none;align-items:center;justify-content:center;z-index:20;padding:calc(14px + env(safe-area-inset-top)) 14px calc(14px + env(safe-area-inset-bottom))}
 .modal.on{display:flex}
 .sheet{background:var(--panel);border-radius:20px;width:100%;max-height:100%;overflow:auto;padding:18px 16px;box-shadow:0 12px 40px #000a}
-.title{font-family:'Black Han Sans';font-size:34px;color:var(--deep);text-align:center;line-height:1}
+.title{font-family:var(--font-title);font-size:34px;color:var(--deep);text-align:center;line-height:1}
 .sub{text-align:center;color:var(--muted);font-size:12px;margin:6px 0 14px}
 .field{margin:12px 0}
 .field>label{display:block;font-size:12px;font-weight:700;color:var(--deep);margin-bottom:6px}
@@ -123,7 +166,7 @@ button{font-family:inherit;cursor:pointer;border:0}
 .names{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:8px}
 .names input{width:100%;padding:9px 10px;border-radius:10px;border:2px solid var(--line);font-family:inherit;font-size:13.5px;background:#fff}
 .hint{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.45}
-.big{width:100%;margin-top:14px;height:54px;border-radius:16px;background:linear-gradient(#3aa35b,#2a8045);color:#fff;font-family:'Black Han Sans';font-size:22px;box-shadow:0 4px 0 #1b5a2f}
+.big{width:100%;margin-top:14px;height:54px;border-radius:16px;background:linear-gradient(var(--btn-main-top),var(--btn-main-bottom));color:#fff;font-family:var(--font-title);font-size:22px;box-shadow:0 4px 0 var(--btn-main-shadow)}
 .ghost{width:100%;margin-top:8px;height:42px;border-radius:12px;background:#fff;border:2px solid var(--line);font-weight:700;color:var(--deep)}
 table{width:100%;border-collapse:collapse;font-size:12px;background:#fff;border-radius:12px;overflow:hidden}
 th,td{padding:6px 4px;text-align:center;border-bottom:1px solid #eee6d0}
@@ -134,24 +177,24 @@ td.l,th.l{text-align:left;padding-left:8px}
 .res-line{display:flex;align-items:center;gap:8px;background:#fff;border-radius:12px;padding:9px 11px;margin:6px 0;font-size:14px}
 .res-line .dot{width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px #0002}
 .res-line b{flex:1}
-.res-line .tag{font-family:'Black Han Sans';font-size:17px;color:var(--accent)}
+.res-line .tag{font-family:var(--font-title);font-size:17px;color:var(--accent)}
 .book td{font-size:11.5px}
 .howto{font-size:12.5px;line-height:1.6;background:#fff;border-radius:12px;padding:10px 12px}
 .howto p{margin:4px 0}
-.big small{font-family:'Noto Sans KR',sans-serif;font-size:13px;opacity:.85;margin-left:4px}
-.big.alt{background:linear-gradient(#ffb547,#f0931c);box-shadow:0 4px 0 #b06508;margin-top:10px}
+.big small{font-family:var(--font-body);font-size:13px;opacity:.85;margin-left:4px}
+.big.alt{background:linear-gradient(var(--btn-alt-top),var(--btn-alt-bottom));box-shadow:0 4px 0 var(--btn-alt-shadow);margin-top:10px}
 .coinbar{display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 14px;margin:4px 0 6px}
-.coinbar .coin{font-size:20px}.coinbar b{font-family:'Black Han Sans';font-size:22px;color:#b07a00}.coinbar small{color:var(--muted)}
+.coinbar .coin{font-size:20px}.coinbar b{font-family:var(--font-title);font-size:22px;color:var(--coin)}.coinbar small{color:var(--muted)}
 .coinbar .prog{margin-left:auto;font-size:12px;color:var(--muted)}
 .sheethead{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
 .sheethead .back{width:38px;height:38px;border-radius:12px;background:#fff;border:2px solid var(--line);font-size:22px;color:var(--deep);line-height:1}
 .sheethead span,.sheethead>span{min-width:38px;text-align:right}
-.coinmini{font-size:13px;color:#b07a00}.coinmini b{font-family:'Black Han Sans';font-size:17px}
+.coinmini{font-size:13px;color:var(--coin)}.coinmini b{font-family:var(--font-title);font-size:17px}
 .chtabs button{font-size:13px;padding:8px 4px}
 .chdesc{font-size:12px;color:var(--muted);margin:8px 2px 10px;line-height:1.5}
 .sgrid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
 .scell{aspect-ratio:1/1.12;border-radius:14px;background:#fff;border:2px solid var(--line);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--ink);padding:2px}
-.scell b{font-family:'Black Han Sans';font-size:21px;line-height:1}
+.scell b{font-family:var(--font-title);font-size:21px;line-height:1}
 .scell .st{font-size:11px;letter-spacing:-1px;color:#e6a800;height:13px}
 .scell .rw{font-size:9.5px;color:var(--muted)}
 .scell.clear{border-color:#9fd3a9;background:#eef8ef}
@@ -164,11 +207,11 @@ td.l,th.l{text-align:left;padding-left:8px}
 .siinfo div{background:#fff;border-radius:12px;padding:9px 11px;font-size:12px;color:var(--muted)}
 .siinfo div b{display:block;font-size:15px;color:var(--ink);margin-top:2px}
 .srstars{text-align:center;font-size:44px;letter-spacing:6px;margin:8px 0 2px;color:#d9d2bd}
-.srstars .on{color:#ffc53d;text-shadow:0 2px 0 #b07a00;display:inline-block;animation:starpop .5s backwards}
+.srstars .on{color:var(--gold);text-shadow:0 2px 0 var(--coin);display:inline-block;animation:starpop .5s backwards}
 @keyframes starpop{from{transform:scale(0) rotate(-40deg)}70%{transform:scale(1.3)}}
 .srline{text-align:center;font-size:14px;color:var(--muted)}
-.srcoin{text-align:center;margin:10px 0 2px;font-family:'Black Han Sans';font-size:26px;color:#b07a00}
-.srcoin small{font-family:'Noto Sans KR';font-size:12px;color:var(--muted);display:block}
+.srcoin{text-align:center;margin:10px 0 2px;font-family:var(--font-title);font-size:26px;color:var(--coin)}
+.srcoin small{font-family:var(--font-body);font-size:12px;color:var(--muted);display:block}
 .legal{text-align:center;margin-top:12px;font-size:11.5px;color:#8a978d}
 .legal a{color:#6b7a70}
 .topbtn{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:10px;background:#0d2016cc;color:#fff;font-weight:900;font-size:14px;z-index:5;border:1px solid #ffffff22}
@@ -299,6 +342,86 @@ td.l,th.l{text-align:left;padding-left:8px}
 <script src="js/config.js"></script>
 <script>
 'use strict';
+/* ═══ 오늘부터 골퍼 — 3D·코스·효과 디자인 값 (THEME) ═══
+   코스 잔디·물·벙커, 하늘·빛, 나무, 먼 산, 깃발, 공·안내선, 바람 나침반, 골퍼 옷, 클럽 색이 여기 다 있어요.
+   화면 UI(버튼·패널·글꼴) 색은 src/styles/tokens.css 에 있어요.
+   색은 '#rrggbb' 문자열. 값을 바꾸고 `python3 src/build.py` 하면 game/index.html·preview.html에 반영돼요. */
+const THEME = {
+  // 플레이어 1~4 색: 공 테두리, 이름 점, 셔츠·모자 (1번 흰색일 때 모자는 golfer.capForWhite)
+  players: ['#ffffff', '#ffd23f', '#ff6b9a', '#5fd3ff'],
+
+  // 하늘·빛 (하늘 그라디언트 자체는 tokens.css 의 --sky-*)
+  sky: {
+    fog: '#cfe3ee', fogNear: 160, fogFar: 820,   // 멀리 갈수록 이 색으로 흐려짐
+    hemiSky: '#f0f8ff', hemiGround: '#46602f', hemiPower: 0.9,  // 전체 은은한 빛 (위/아래)
+    sun: '#fff6e0', sunPower: 0.7,               // 햇빛
+    outerGround: '#24502f',                      // 코스 바깥 끝없는 바닥
+  },
+
+  // 코스 바닥 (3D 바닥 텍스처와 위에서 보는 지도에 같이 쓰임)
+  course: {
+    ob: '#24502f',                  // OB 숲 바닥
+    obLine: 'rgba(255,255,255,.35)', // 러프 바깥 흰 경계선(OB 선)
+    rough: '#4d8a3c',
+    fairwayEdge: '#5f9f44', fairway: '#6db24e',
+    stripe: 'rgba(255,255,255,.08)', stripeWidth: 9,   // 페어웨이 잔디 깎은 줄무늬 (폭 m)
+    tee: '#82c562',
+    fringe: '#7cc15a', greenLight: '#a8e27f', greenDark: '#88cd63',
+    water: '#2f7fc8', waterEdge: '#a6d8ff', waterBank: '#5e8f4a', waterShine: 'rgba(255,255,255,.08)',
+    sand: '#ead9a2', sandEdge: '#c9b57a', sandLip: '#3f7533',
+    treeShadow: 'rgba(0,0,0,.28)',
+    grain: ['rgba(0,0,0,.07)', 'rgba(255,255,255,.045)'],  // 잔디 자글자글한 점
+    mapTree: ['#1c4426', '#1f4a2a'],                       // 지도에서 나무 점
+    markers: { 200: '#3b6fd8', 150: '#ffffff', 100: '#e94f37' }, // 거리 말뚝 (그린까지 m)
+    teeMarker: '#e94f37',
+    slopeArrow: '#ffffff', slopeArrowOpacity: 0.8,         // 그린 경사 화살표
+  },
+
+  // 나무 (HSL: 색상 0~1, 채도, 밝기)
+  trees: {
+    pine:  { hue: 0.31, hueVar: 0.03, sat: 0.45, light: 0.10 },   // 소나무 잎
+    broad: { hue: 0.24, hueVar: 0.06, sat: 0.50, light: 0.13 },   // 활엽수 잎 (덩어리마다 hueVar 안에서 달라짐)
+    trunk: '#4d3624', branch: '#523b26',
+    tint: [0.82, 1.12],         // 나무마다 밝기 차이 (최소, 최대)
+    pineShare: 0.45,            // 코스 가까운 나무 중 소나무 비율
+    farPineShare: 0.7,          // 멀리 있는 나무 중 소나무 비율
+    farCount: 300,              // 멀리 있는 숲 나무 수 (많을수록 무거움)
+  },
+
+  // 지평선 산 (아래색, 위색)
+  mountains: { near: ['#8eaa9c', '#a9c1b2'], far: ['#9fb7c4', '#b9cad3'] },
+
+  // 깃발·깃대·홀컵
+  flag: {
+    cloth: ['#c9302a', '#e8473a'],   // 깃발 천 (깃대 쪽 → 끝)
+    numberCircle: '#ffffff', number: '#c9302a',
+    poleStripes: ['#f5f5f0', '#facc29'], stripeLen: 0.2,  // 깃대 줄무늬 (m)
+    knob: '#f2c33a',
+    cupLiner: '#f3f3f0', cup: '#090d0a',
+  },
+
+  // 공·안내선·지도 표시
+  ball: '#ffffff',
+  guide: { color: '#ffffff', dotsOpacity: 0.92, ringOpacity: 0.95, fillOpacity: 0.18 },
+  mapPin: '#e94f37',
+
+  // 바람 나침반·바람 줄기
+  wind: { dial: '#0a1f14', calm: '#7fe0a0', mid: '#ffd23f', strong: '#ff6a4d', streak: '255,255,255' },
+
+  // 파티클 색
+  fx: { crit: '#ffd23f', hole: ['#ffffff', '#ffd23f'], water: '#7fd0ff', sand: '#e8d8a0', ob: '#ffffff' },
+
+  // 타점 고르는 공 그림의 빨간 점
+  impactDot: '#e94f37',
+
+  // 골퍼 (Blender 모델). null 이면 모델 기본색. 셔츠·모자는 플레이어 색을 따름
+  golfer: { skin: null, pants: null, belt: null, shoe: null, sole: null, glove: null, hair: null, capForWhite: '#2f8a4a' },
+
+  // 클럽
+  club: { grip: '#1b1d20', shaft: '#c9ced3', wood: '#1d2433', woodFace: '#b9bec4', iron: '#c7ccd1', putter: '#b7bcc2' },
+};
+const TC = (hex) => new THREE.Color(hex);   // THEME 색 → THREE.Color
+
 /* 앱(Capacitor): js/cap.js가 GolfNative(진동·브라우저·뒤로가기)를, js/config.js가 GOLF_CONFIG를 넣는다. 미리보기에는 둘 다 없다 */
 const NATIVE=window.GolfNative&&window.GolfNative.isNative?window.GolfNative:null;
 const CONF=window.GOLF_CONFIG||{SITE:'https://today-golf.ohsangplay.com/',APP:false};
@@ -317,7 +440,7 @@ const CLUBS=[
 ];
 const FRIC={green:.9,fringe:2.2,fairway:2.6,tee:2.6,rough:7,bunker:40,water:40,ob:40};
 const LIE={tee:'티잉 구역',fairway:'페어웨이',rough:'러프',bunker:'벙커',green:'그린',fringe:'프린지',water:'페널티 구역',ob:'OB'};
-const PCOL=['#ffffff','#ffd23f','#ff6b9a','#5fd3ff'];
+const PCOL=THEME.players;
 
 /* ================== 유틸 ================== */
 const $=s=>document.querySelector(s);
@@ -423,7 +546,7 @@ function genCourse(idx){
   for(let k=0;k<170;k++){const i=Math.floor(R(0,roughLine.length-1));const a=roughLine[i],b=roughLine[i+1];const dx=b.x-a.x,dy=b.y-a.y,dl=Math.hypot(dx,dy)||1;const side=rnd()<.5?-1:1;const off=roughHalf+R(5,60);
     trees.push({x:a.x-dy/dl*off*side,y:a.y+dx/dl*off*side,r:R(3,6.5),c:rnd()})}
   const markers=[];
-  [[200,'#3b6fd8'],[150,'#ffffff'],[100,'#e94f37']].forEach(([d,c])=>{if(d>L-40)return;let best=null,bd=1e9;for(const p of pts){const e=Math.abs(dist(p,green)-d);if(e<bd){bd=e;best=p}}if(best)markers.push({x:best.x,y:best.y,d,c})});
+  [[200,THEME.course.markers[200]],[150,THEME.course.markers[150]],[100,THEME.course.markers[100]]].forEach(([d,c])=>{if(d>L-40)return;let best=null,bd=1e9;for(const p of pts){const e=Math.abs(dist(p,green)-d);if(e<bd){bd=e;best=p}}if(best)markers.push({x:best.x,y:best.y,d,c})});
   const sa=R(0,Math.PI*2),sm=R(.05,.3);
   const slope={x:Math.cos(sa)*sm,y:Math.sin(sa)*sm,m:sm};
   rnd=Math.random;
@@ -638,7 +761,7 @@ function stopSwing(){
     const n=G.gauge.need;
     haptic('crit');
     fxText('CRITICAL!','', n>1?`최대 힘 돌파! POWER ${Math.round(shot.power*100)}`:'거리·방향 완벽!');
-    burst(p.pos,'#ffd23f',26);
+    burst(p.pos,THEME.fx.crit,26);
   }
   setTimeout(()=>{$('#gauge').classList.remove('on')},650);
   G.phase='swing';G.swingT=0;G.swingFrom=G.swingAng||0;
@@ -653,13 +776,13 @@ function finishShot(){
     const diff=p.strokes-G.course.par;
     const nm=p.strokes===1?'홀인원':scoreName(diff);
     fxText(nm+'!',diff<0||p.strokes===1?'':'alt',p.strokes===1?'전설의 한 방!':`${p.strokes}타로 홀아웃`);
-    burst(pin(),'#ffffff',40);burst(pin(),'#ffd23f',30);haptic('hole');
+    burst(pin(),THEME.fx.hole[0],40);burst(pin(),THEME.fx.hole[1],30);haptic('hole');
     msg=`${p.name} — ${nm} (${p.strokes}타)`;hold=1900;
   }else if(res==='water'||res==='ob'){
     p.strokes++;
     haptic('bad');
     fxText(res==='ob'?'OB!':'퐁당!','bad',res==='ob'?'1벌타 · 친 자리에서 다시':'페널티 구역 · 1벌타');
-    if(res==='water')burst(s.roll.end,'#7fd0ff',28);
+    if(res==='water')burst(s.roll.end,THEME.fx.water,28);
     p.pos={...start};
     msg=res==='ob'?'OB(아웃 오브 바운즈): 1벌타 후 원래 자리에서 다시 쳐요.':'물에 빠졌어요. 1벌타 후 원래 자리에서 다시 쳐요.';
     hold=1900;
@@ -803,11 +926,11 @@ function burst(p,col,n){for(let i=0;i<n;i++){const a=Math.random()*Math.PI*2,v=4
 function drawWind(){
   const cv=$('#windC'),x=cv.getContext('2d'),W=cv.width,c=W/2;
   x.clearRect(0,0,W,W);
-  x.fillStyle='#0a1f14';x.beginPath();x.arc(c,c,c-3,0,7);x.fill();
+  x.fillStyle=THEME.wind.dial;x.beginPath();x.arc(c,c,c-3,0,7);x.fill();
   x.strokeStyle=G.windFlash>0?`rgba(255,210,63,${.4+G.windFlash*.6})`:'#ffffff40';x.lineWidth=4;x.stroke();
   x.fillStyle='#ffffff60';for(let i=0;i<8;i++){const a=i*Math.PI/4;x.beginPath();x.arc(c+Math.sin(a)*(c-12),c-Math.cos(a)*(c-12),2.5,0,7);x.fill()}
   x.fillStyle='#ffffffaa';x.font='bold 15px sans-serif';x.textAlign='center';x.fillText('▲',c,19);
-  const sp=G.wind.spd,col=sp<3?'#7fe0a0':sp<6?'#ffd23f':'#ff6a4d';
+  const sp=G.wind.spd,col=sp<3?THEME.wind.calm:sp<6?THEME.wind.mid:THEME.wind.strong;
   if(sp<.3){x.fillStyle='#fff';x.font='bold 16px sans-serif';x.fillText('무풍',c,c+6);return}
   x.save();x.translate(c,c);x.rotate(G.wind.dir);
   const len=16+sp*2.6;
@@ -827,7 +950,7 @@ function drawImpact(){
   x.strokeStyle='#00000030';x.lineWidth=1.5;x.setLineDash([4,4]);x.beginPath();x.moveTo(c-r,c);x.lineTo(c+r,c);x.moveTo(c,c-r);x.lineTo(c,c+r);x.stroke();x.setLineDash([]);
   if(put){x.fillStyle='#00000055';x.fillRect(0,0,W,W)}
   const px=c+G.imp.h*r*.85,py=c-G.imp.v*r*.85;
-  x.fillStyle='#e94f37';x.beginPath();x.arc(px,py,9,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();
+  x.fillStyle=THEME.impactDot;x.beginPath();x.arc(px,py,9,0,7);x.fill();x.strokeStyle='#fff';x.lineWidth=3;x.stroke();
   const {h,v}=G.imp;let t=[];
   if(put)t=['퍼터: 정타'];
   else{
@@ -856,11 +979,11 @@ const stage=$('#stage'),gl=$('#gl'),fxc=$('#fx'),fctx=fxc.getContext('2d');
 const renderer=new THREE.WebGLRenderer({canvas:gl,antialias:true,alpha:true,logarithmicDepthBuffer:true});
 renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
 const scene=new THREE.Scene();
-scene.fog=new THREE.Fog(0xcfe3ee,160,820);
+scene.fog=new THREE.Fog(TC(THEME.sky.fog),THEME.sky.fogNear,THEME.sky.fogFar);
 const camera=new THREE.PerspectiveCamera(58,1,.1,2600);
-scene.add(new THREE.HemisphereLight(0xf0f8ff,0x46602f,.9));
-const sun=new THREE.DirectionalLight(0xfff6e0,.7);sun.position.set(-60,120,40);scene.add(sun);
-{const o=new THREE.Mesh(new THREE.PlaneGeometry(8000,8000),new THREE.MeshLambertMaterial({color:0x24502f}));o.rotation.x=-Math.PI/2;o.position.y=-.8;o.renderOrder=-1;scene.add(o)}
+scene.add(new THREE.HemisphereLight(TC(THEME.sky.hemiSky),TC(THEME.sky.hemiGround),THEME.sky.hemiPower));
+const sun=new THREE.DirectionalLight(TC(THEME.sky.sun),THEME.sky.sunPower);sun.position.set(-60,120,40);scene.add(sun);
+{const o=new THREE.Mesh(new THREE.PlaneGeometry(8000,8000),new THREE.MeshLambertMaterial({color:TC(THEME.sky.outerGround)}));o.rotation.x=-Math.PI/2;o.position.y=-.8;o.renderOrder=-1;scene.add(o)}
 const V3=(x,y,z)=>new THREE.Vector3(x,y,z);
 const _m4=new THREE.Matrix4(),_q=new THREE.Quaternion(),_v=new THREE.Vector3(),_s=new THREE.Vector3();
 let CW=0,CH=0,DPR=1,courseGroup=null,flagPivot=null;
@@ -869,31 +992,31 @@ window.addEventListener('resize',resize);
 
 /* 위에서 본 코스 그리기 (3D 바닥 텍스처 · 지도 공용) */
 function drawTop(c,V,o){
-  const C=G.course,k=V.s;
+  const C=G.course,k=V.s,T=THEME.course;
   const w2s=p=>({x:(p.x-V.x)*k+V.W/2,y:(p.y-V.y)*k+V.H/2});
   const line=(L,w,col,cc)=>{cc=cc||c;cc.strokeStyle=col;cc.lineWidth=w;cc.lineCap='round';cc.lineJoin='round';cc.beginPath();L.forEach((p,i)=>{const s=w2s(p);i?cc.lineTo(s.x,s.y):cc.moveTo(s.x,s.y)});cc.stroke()};
   const ell=(e,fill,edge)=>{const s=w2s(e);c.beginPath();c.ellipse(s.x,s.y,e.rx*k,e.ry*k,e.rot,0,Math.PI*2);c.fillStyle=fill;c.fill();if(edge){c.strokeStyle=edge;c.lineWidth=Math.max(1,.7*k);c.stroke()}};
-  c.fillStyle='#24502f';c.fillRect(0,0,V.W,V.H);
-  if(o.tex)C.trees.forEach(t=>{const s=w2s({x:t.x+1.2,y:t.y+1.2});c.fillStyle='rgba(0,0,0,.28)';c.beginPath();c.arc(s.x,s.y,t.r*k*.9,0,7);c.fill()});
-  else C.trees.forEach(t=>{const s=w2s(t);c.fillStyle=t.c<.5?'#1c4426':'#1f4a2a';c.beginPath();c.arc(s.x,s.y,Math.max(1.2,t.r*k),0,7);c.fill()});
-  line(C.roughLine,(C.roughHalf*2+.6)*k,'rgba(255,255,255,.35)');
-  line(C.roughLine,C.roughHalf*2*k,'#4d8a3c');
+  c.fillStyle=T.ob;c.fillRect(0,0,V.W,V.H);
+  if(o.tex)C.trees.forEach(t=>{const s=w2s({x:t.x+1.2,y:t.y+1.2});c.fillStyle=T.treeShadow;c.beginPath();c.arc(s.x,s.y,t.r*k*.9,0,7);c.fill()});
+  else C.trees.forEach(t=>{const s=w2s(t);c.fillStyle=t.c<.5?T.mapTree[0]:T.mapTree[1];c.beginPath();c.arc(s.x,s.y,Math.max(1.2,t.r*k),0,7);c.fill()});
+  line(C.roughLine,(C.roughHalf*2+.6)*k,T.obLine);
+  line(C.roughLine,C.roughHalf*2*k,T.rough);
   if(C.fwLine.length>1){
-    line(C.fwLine,(C.fwHalf*2+1.5)*k,'#5f9f44');
-    if(o.tex){const fc=document.createElement('canvas');fc.width=V.W;fc.height=V.H;const f=fc.getContext('2d');line(C.fwLine,C.fwHalf*2*k,'#6db24e',f);f.globalCompositeOperation='source-atop';const band=9*k;for(let y=0;y<V.H;y+=band*2){f.fillStyle='rgba(255,255,255,.08)';f.fillRect(0,y,V.W,band)}c.drawImage(fc,0,0)}
-    else line(C.fwLine,C.fwHalf*2*k,'#6db24e');
+    line(C.fwLine,(C.fwHalf*2+1.5)*k,T.fairwayEdge);
+    if(o.tex){const fc=document.createElement('canvas');fc.width=V.W;fc.height=V.H;const f=fc.getContext('2d');line(C.fwLine,C.fwHalf*2*k,T.fairway,f);f.globalCompositeOperation='source-atop';const band=T.stripeWidth*k;for(let y=0;y<V.H;y+=band*2){f.fillStyle='rgba(255,255,255,.08)';f.fillRect(0,y,V.W,band)}c.drawImage(fc,0,0)}
+    else line(C.fwLine,C.fwHalf*2*k,T.fairway);
   }
-  {const a=w2s({x:-5,y:-4}),b=w2s({x:5,y:4});c.fillStyle='#82c562';c.fillRect(a.x,a.y,b.x-a.x,b.y-a.y)}
+  {const a=w2s({x:-5,y:-4}),b=w2s({x:5,y:4});c.fillStyle=T.tee;c.fillRect(a.x,a.y,b.x-a.x,b.y-a.y)}
   if(!o.tex)C.markers.forEach(m=>{const s=w2s(m);c.fillStyle=m.c;c.beginPath();c.arc(s.x,s.y,Math.max(1.8,.9*k),0,7);c.fill()});
-  C.waters.forEach(w=>{ell({...w,rx:w.rx+.8,ry:w.ry+.8},'#5e8f4a');ell(w,'#2f7fc8','#a6d8ff');const s=w2s(w);c.beginPath();c.ellipse(s.x,s.y,w.rx*k*.72,w.ry*k*.55,w.rot,0,7);c.fillStyle='rgba(255,255,255,.08)';c.fill()});
-  C.bunkers.forEach(b=>{ell({...b,rx:b.rx+.7,ry:b.ry+.7},'#3f7533');ell(b,'#ead9a2','#c9b57a')});
-  {const g=w2s(C.green);c.fillStyle='#7cc15a';c.beginPath();c.arc(g.x,g.y,(C.green.r+3)*k,0,7);c.fill();
-   const gr=c.createRadialGradient(g.x-C.green.r*k*.3,g.y-C.green.r*k*.3,1,g.x,g.y,C.green.r*k);gr.addColorStop(0,'#a8e27f');gr.addColorStop(1,'#88cd63');
+  C.waters.forEach(w=>{ell({...w,rx:w.rx+.8,ry:w.ry+.8},T.waterBank);ell(w,T.water,T.waterEdge);const s=w2s(w);c.beginPath();c.ellipse(s.x,s.y,w.rx*k*.72,w.ry*k*.55,w.rot,0,7);c.fillStyle=T.waterShine;c.fill()});
+  C.bunkers.forEach(b=>{ell({...b,rx:b.rx+.7,ry:b.ry+.7},T.sandLip);ell(b,T.sand,T.sandEdge)});
+  {const g=w2s(C.green);c.fillStyle=T.fringe;c.beginPath();c.arc(g.x,g.y,(C.green.r+3)*k,0,7);c.fill();
+   const gr=c.createRadialGradient(g.x-C.green.r*k*.3,g.y-C.green.r*k*.3,1,g.x,g.y,C.green.r*k);gr.addColorStop(0,T.greenLight);gr.addColorStop(1,T.greenDark);
    c.fillStyle=gr;c.beginPath();c.arc(g.x,g.y,C.green.r*k,0,7);c.fill();
    }
-  if(o.tex){for(let i=0;i<V.W*V.H/160;i++){c.fillStyle=Math.random()<.5?'rgba(0,0,0,.07)':'rgba(255,255,255,.045)';c.fillRect(Math.random()*V.W,Math.random()*V.H,1.5,1.5)}return}
+  if(o.tex){for(let i=0;i<V.W*V.H/160;i++){c.fillStyle=Math.random()<.5?T.grain[0]:T.grain[1];c.fillRect(Math.random()*V.W,Math.random()*V.H,1.5,1.5)}return}
   // 지도용: 핀·예상선·공
-  const ps=w2s(C.pin);c.fillStyle='#e94f37';c.beginPath();c.moveTo(ps.x,ps.y);c.lineTo(ps.x,ps.y-12);c.lineTo(ps.x+8,ps.y-9);c.lineTo(ps.x,ps.y-6);c.fill();c.strokeStyle='#fff';c.lineWidth=1.2;c.beginPath();c.moveTo(ps.x,ps.y);c.lineTo(ps.x,ps.y-12);c.stroke();
+  const ps=w2s(C.pin);c.fillStyle=THEME.mapPin;c.beginPath();c.moveTo(ps.x,ps.y);c.lineTo(ps.x,ps.y-12);c.lineTo(ps.x+8,ps.y-9);c.lineTo(ps.x,ps.y-6);c.fill();c.strokeStyle='#fff';c.lineWidth=1.2;c.beginPath();c.moveTo(ps.x,ps.y);c.lineTo(ps.x,ps.y-12);c.stroke();
   const p=cur();
   if(p&&(G.phase==='aim'||G.phase==='gauge')&&G.pred){const P=G.pred;c.setLineDash([4,4]);c.strokeStyle='rgba(255,255,255,.9)';c.lineWidth=1.5;c.beginPath();
     if(P.putt){const a=w2s(p.pos),b=w2s(P.end);c.moveTo(a.x,a.y);c.lineTo(b.x,b.y)}else P.path.forEach((q,i)=>{const s=w2s(q);i?c.lineTo(s.x,s.y):c.moveTo(s.x,s.y)});c.stroke();c.setLineDash([]);
@@ -917,12 +1040,13 @@ function smoothN(g){if(g.index)g=g.toNonIndexed();const p=g.attributes.position,
   for(let i=0;i<p.count;i++){const k=Math.round(p.getX(i)*1e4)+','+Math.round(p.getY(i)*1e4)+','+Math.round(p.getZ(i)*1e4);let a=map.get(k);if(!a){a=[0,0,0];map.set(k,a)}a[0]+=n.getX(i);a[1]+=n.getY(i);a[2]+=n.getZ(i);acc.push(a)}
   for(let i=0;i<p.count;i++){const a=acc[i],l=Math.hypot(a[0],a[1],a[2])||1;n.setXYZ(i,a[0]/l,a[1]/l,a[2]/l)}return g}
 function paint(g,fn){const p=g.attributes.position,c=new Float32Array(p.count*3),col=new THREE.Color();for(let i=0;i<p.count;i++){fn(p.getX(i),p.getY(i),p.getZ(i),col);c[i*3]=col.r;c[i*3+1]=col.g;c[i*3+2]=col.b}g.setAttribute('color',new THREE.BufferAttribute(c,3));return g}
+const TREE_TRUNK=TC(THEME.trees.trunk),TREE_BRANCH=TC(THEME.trees.branch);
 function trunkGeo(h,r0,r1,bend,seed){const g=new THREE.CylinderGeometry(r1,r0,h,9,6,true);g.translate(0,h/2,0);const p=g.attributes.position;
   for(let i=0;i<p.count;i++){const y=p.getY(i),t=y/h;p.setX(i,p.getX(i)*(1+.25*(fbm(p.getX(i)*30,y*8,seed)-.5))+bend*t*t);p.setZ(i,p.getZ(i)*(1+.25*(fbm(p.getZ(i)*30,y*8,seed+3)-.5)))}
-  g.computeVertexNormals();return paint(g,(x,y,z,c)=>{const n=fbm(x*40,y*12,z*40+seed);c.setRGB(.30+.12*n,.21+.08*n,.14+.05*n)})}
+  g.computeVertexNormals();return paint(g,(x,y,z,c)=>{const n=fbm(x*40,y*12,z*40+seed);const b=TREE_TRUNK;c.setRGB(b.r+.12*n,b.g+.08*n,b.b+.05*n)})}
 function branchGeo(from,to,r){const d=to.clone().sub(from),L=d.length();const g=new THREE.CylinderGeometry(r*.55,r,L,6,1,true);g.translate(0,L/2,0);
   g.applyMatrix4(new THREE.Matrix4().makeRotationFromQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0,1,0),d.normalize())));g.translate(from.x,from.y,from.z);
-  return paint(g,(x,y,z,c)=>c.setRGB(.32,.23,.15))}
+  return paint(g,(x,y,z,c)=>c.copy(TREE_BRANCH))}
 // 소나무: 끝이 처진 가지 층을 여러 겹
 function makePine(seed){
   const parts=[trunkGeo(.42,.022,.008,0,seed)];const tiers=6+Math.floor(hash3(seed,1,2)*3);
@@ -934,7 +1058,7 @@ function makePine(seed){
       const droop=edge>.8?-(.045+.05*hash3(Math.round(a*9),i,seed))*edge:0;
       p.setX(k,x*jag);p.setZ(k,z*jag);p.setY(k,y+droop)}
     smoothN(g);
-    paint(g,(x,y,z,c)=>{const rr=Math.hypot(x,z),inner=1-Math.min(1,rr/r),n=fbm(x*14,y*14,z*14+seed);const lt=.1+.07*n+.04*vnoise(x*50,y*50,z*50)+.05*t-.05*inner+(y-y0)/h*.03;c.setHSL(.31+.03*n,.45,lt)});
+    paint(g,(x,y,z,c)=>{const rr=Math.hypot(x,z),inner=1-Math.min(1,rr/r),n=fbm(x*14,y*14,z*14+seed);const TP=THEME.trees.pine,lt=TP.light+.07*n+.04*vnoise(x*50,y*50,z*50)+.05*t-.05*inner+(y-y0)/h*.03;c.setHSL(TP.hue+TP.hueVar*n,TP.sat,lt)});
     parts.push(g);
   }
   return mergeGeos(parts);
@@ -954,8 +1078,8 @@ function makeBroad(seed){
       const d=1+.32*(fbm(nv.x*2.6+i,nv.y*2.6,nv.z*2.6+seed)-.5)+.1*(vnoise(nv.x*9,nv.y*9,nv.z*9+i)-.5);
       v.multiplyScalar(d);if(v.y<-rad*.55)v.y=-rad*.55+(v.y+rad*.55)*.4;p.setXYZ(k,v.x+c.x,v.y+c.y,v.z+c.z)}
     smoothN(g);
-    const hue=.24+R(i+60)*.06;
-    paint(g,(x,y,z,col)=>{const ny=(y-c.y)/rad,n=fbm(x*16,y*16,z*16+seed),f=vnoise(x*60,y*60,z*60);col.setHSL(hue+.025*n,.5,.13+.08*n+.06*f+.08*Math.max(0,ny)+.05*(cy-.68))});
+    const TB=THEME.trees.broad,hue=TB.hue+R(i+60)*TB.hueVar;
+    paint(g,(x,y,z,col)=>{const ny=(y-c.y)/rad,n=fbm(x*16,y*16,z*16+seed),f=vnoise(x*60,y*60,z*60);col.setHSL(hue+.025*n,TB.sat,TB.light+.08*n+.06*f+.08*Math.max(0,ny)+.05*(cy-.68))});
     parts.push(g);
   }
   return mergeGeos(parts);
@@ -967,7 +1091,7 @@ for(let i=0;i<3;i++)TREE_KINDS.push({geo:makeBroad(i*17+5),pine:false});
 {
   const ring=new THREE.Group();
   for(let L=0;L<2;L++){const segs=180,R0=900+L*450,h0=L?150:85;const g=new THREE.BufferGeometry(),pos=[],col=[];
-    const base=new THREE.Color(L?0x9fb7c4:0x8eaa9c),topc=new THREE.Color(L?0xb9cad3:0xa9c1b2);
+    const MC=L?THEME.mountains.far:THEME.mountains.near,base=TC(MC[0]),topc=TC(MC[1]);
     for(let i=0;i<=segs;i++){const a=i/segs*Math.PI*2,hh=h0*(.35+.65*fbm(Math.cos(a)*3+L*5,Math.sin(a)*3,L*2))+h0*.3*Math.max(0,Math.sin(a*3+L));
       pos.push(Math.cos(a)*R0,-20,Math.sin(a)*R0, Math.cos(a)*R0,hh,Math.sin(a)*R0);col.push(base.r,base.g,base.b,topc.r,topc.g,topc.b)}
     const idx=[];for(let i=0;i<segs;i++){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3)}
@@ -977,9 +1101,9 @@ for(let i=0;i<3;i++)TREE_KINDS.push({geo:makeBroad(i*17+5),pine:false});
 }
 // 깃발 천 텍스처 (홀 번호)
 function flagTexture(n){const c=document.createElement('canvas');c.width=256;c.height=170;const x=c.getContext('2d');
-  const g=x.createLinearGradient(0,0,256,0);g.addColorStop(0,'#c9302a');g.addColorStop(1,'#e8473a');x.fillStyle=g;x.fillRect(0,0,256,170);
+  const g=x.createLinearGradient(0,0,256,0);const F=THEME.flag;g.addColorStop(0,F.cloth[0]);g.addColorStop(1,F.cloth[1]);x.fillStyle=g;x.fillRect(0,0,256,170);
   x.fillStyle='rgba(0,0,0,.12)';x.fillRect(0,0,14,170);
-  x.fillStyle='#fff';x.beginPath();x.arc(132,85,52,0,7);x.fill();x.fillStyle='#c9302a';x.font='bold 70px "Black Han Sans",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n,132,90);
+  x.fillStyle=F.numberCircle;x.beginPath();x.arc(132,85,52,0,7);x.fill();x.fillStyle=F.number;x.font='bold 70px "Black Han Sans",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(n,132,90);
   const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t}
 let flagCloth=null;
 
@@ -997,35 +1121,35 @@ function buildScene(){
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(cvs.width/ppm,cvs.height/ppm),new THREE.MeshLambertMaterial({map:tex}));
   ground.rotation.x=-Math.PI/2;ground.position.set(x0+cvs.width/ppm/2,0,y0+cvs.height/ppm/2);courseGroup.add(ground);
   // 나무 (소나무·활엽수 여러 모양, 인스턴싱)
-  const extra=[];for(let i=0;i<300;i++){const a=C.roughLine[Math.floor(Math.random()*C.roughLine.length)];const side=Math.random()<.5?-1:1;extra.push({x:a.x+side*(C.roughHalf+R(60,240)),y:a.y+R(-30,30),r:R(4,8),c:Math.random(),far:1})}
+  const extra=[];for(let i=0;i<THEME.trees.farCount;i++){const a=C.roughLine[Math.floor(Math.random()*C.roughLine.length)];const side=Math.random()<.5?-1:1;extra.push({x:a.x+side*(C.roughHalf+R(60,240)),y:a.y+R(-30,30),r:R(4,8),c:Math.random(),far:1})}
   const trees=C.trees.concat(extra),buckets=TREE_KINDS.map(()=>[]);
-  trees.forEach((t,i)=>{const pine=t.far?(t.c<.7):(t.c<.45);const k=(pine?0:3)+Math.floor(hash3(i,t.x,t.y)*3);buckets[k].push(t)});
+  trees.forEach((t,i)=>{const pine=t.far?(t.c<THEME.trees.farPineShare):(t.c<THEME.trees.pineShare);const k=(pine?0:3)+Math.floor(hash3(i,t.x,t.y)*3);buckets[k].push(t)});
   const col=new THREE.Color();
   buckets.forEach((list,k)=>{if(!list.length)return;const im=new THREE.InstancedMesh(TREE_KINDS[k].geo,treeMat,list.length);
-    list.forEach((t,i)=>{const S=t.r*(TREE_KINDS[k].pine?3.6:3.1),sx=S*(.9+hash3(i,k,1)*.25);_q.setFromAxisAngle(V3(0,1,0),hash3(i,k,2)*6.28);_m4.compose(V3(t.x,0,t.y),_q,V3(sx,S,sx));im.setMatrixAt(i,_m4);const v=.82+t.c*.3;col.setRGB(v,v*(.97+hash3(i,k,3)*.06),v*.95);im.setColorAt(i,col)});
+    list.forEach((t,i)=>{const S=t.r*(TREE_KINDS[k].pine?3.6:3.1),sx=S*(.9+hash3(i,k,1)*.25);_q.setFromAxisAngle(V3(0,1,0),hash3(i,k,2)*6.28);_m4.compose(V3(t.x,0,t.y),_q,V3(sx,S,sx));im.setMatrixAt(i,_m4);const tn=THEME.trees.tint,v=tn[0]+t.c*(tn[1]-tn[0]);col.setRGB(v,v*(.97+hash3(i,k,3)*.06),v*.95);im.setColorAt(i,col)});
     _q.identity();im.frustumCulled=false;courseGroup.add(im)});
   // 핀 (줄무늬 깃대 + 펄럭이는 홀 번호 깃발 + 컵)
   const pinG=new THREE.Group();
   const poleG=new THREE.CylinderGeometry(.013,.015,2.3,12,46);poleG.translate(0,1.15,0);
-  paint(poleG,(x,y,z,c)=>{Math.floor(y/.2)%2?c.setRGB(.96,.96,.94):c.setRGB(.98,.8,.16)});
+  const PS=THEME.flag.poleStripes.map(TC);paint(poleG,(x,y,z,c)=>c.copy(PS[Math.floor(y/THEME.flag.stripeLen)%2?0:1]));
   const poleM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.05});
   pinG.add(new THREE.Mesh(poleG,poleM));
-  const knob=new THREE.Mesh(new THREE.SphereGeometry(.022,12,8),new THREE.MeshStandardMaterial({color:0xf2c33a,roughness:.3,metalness:.6}));knob.position.y=2.31;pinG.add(knob);
+  const knob=new THREE.Mesh(new THREE.SphereGeometry(.022,12,8),new THREE.MeshStandardMaterial({color:TC(THEME.flag.knob),roughness:.3,metalness:.6}));knob.position.y=2.31;pinG.add(knob);
   flagPivot=new THREE.Group();flagPivot.position.y=2.29;pinG.add(flagPivot);
   const cg2=new THREE.PlaneGeometry(.62,.42,16,8);cg2.translate(.31,-.21,0);
   const ftex=flagTexture(G.hi+1),btex=ftex.clone();btex.wrapS=THREE.RepeatWrapping;btex.repeat.x=-1;btex.offset.x=1;btex.needsUpdate=true;
   flagCloth=new THREE.Mesh(cg2,new THREE.MeshStandardMaterial({map:ftex,side:THREE.FrontSide,roughness:.85}));flagCloth.userData.base=Float32Array.from(cg2.attributes.position.array);flagPivot.add(flagCloth);
   flagPivot.add(new THREE.Mesh(cg2,new THREE.MeshStandardMaterial({map:btex,side:THREE.BackSide,roughness:.85})));
-  const liner=new THREE.Mesh(new THREE.RingGeometry(.072,.1,28),new THREE.MeshBasicMaterial({color:0xf3f3f0}));liner.rotation.x=-Math.PI/2;liner.position.y=.014;pinG.add(liner);
-  const cup=new THREE.Mesh(new THREE.CircleGeometry(.072,24),new THREE.MeshBasicMaterial({color:0x090d0a}));cup.rotation.x=-Math.PI/2;cup.position.y=.015;pinG.add(cup);
+  const liner=new THREE.Mesh(new THREE.RingGeometry(.072,.1,28),new THREE.MeshBasicMaterial({color:TC(THEME.flag.cupLiner)}));liner.rotation.x=-Math.PI/2;liner.position.y=.014;pinG.add(liner);
+  const cup=new THREE.Mesh(new THREE.CircleGeometry(.072,24),new THREE.MeshBasicMaterial({color:TC(THEME.flag.cup)}));cup.rotation.x=-Math.PI/2;cup.position.y=.015;pinG.add(cup);
   pinG.position.set(C.pin.x,0,C.pin.y);courseGroup.add(pinG);
   // 그린 경사 화살표
   {const S=C.slope,n=Math.max(1,Math.round(S.m*10)),L=.7+n*.25;const sh=new THREE.Shape();sh.moveTo(-L,-.11);sh.lineTo(L-.35,-.11);sh.lineTo(L-.35,-.32);sh.lineTo(L+.2,0);sh.lineTo(L-.35,.32);sh.lineTo(L-.35,.11);sh.lineTo(-L,.11);sh.closePath();
-   const ag=new THREE.ShapeGeometry(sh),am=new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.8,depthWrite:false});
+   const ag=new THREE.ShapeGeometry(sh),am=new THREE.MeshBasicMaterial({color:TC(THEME.course.slopeArrow),transparent:true,opacity:THEME.course.slopeArrowOpacity,depthWrite:false});
    for(let i=-2;i<=2;i++)for(let j=-2;j<=2;j++){const q={x:C.green.x+i*C.green.r*.36,y:C.green.y+j*C.green.r*.36};if(dist(q,C.green)>C.green.r*.85||dist(q,C.pin)<1.5)continue;
      const g=new THREE.Group();g.position.set(q.x,.03,q.y);g.rotation.y=Math.atan2(-S.y,S.x);const m=new THREE.Mesh(ag,am);m.rotation.x=-Math.PI/2;g.add(m);courseGroup.add(g)}}
   // 티 마커 · 거리 말뚝
-  [-3,3].forEach(x=>{const s=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),new THREE.MeshLambertMaterial({color:0xe94f37}));s.position.set(x,.14,-1.5);courseGroup.add(s)});
+  [-3,3].forEach(x=>{const s=new THREE.Mesh(new THREE.SphereGeometry(.1,10,8),new THREE.MeshLambertMaterial({color:TC(THEME.course.teeMarker)}));s.position.set(x,.14,-1.5);courseGroup.add(s)});
   C.markers.forEach(mk=>{const p=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,.7,8),new THREE.MeshLambertMaterial({color:new THREE.Color(mk.c)}));p.position.set(mk.x,.35,mk.y);courseGroup.add(p)});
 }
 
@@ -1163,16 +1287,17 @@ class Golfer{
     while(this.club.children.length){const c=this.club.children.pop();c.traverse(o=>o.geometry&&o.geometry.dispose())}
     const L=CLUB_LEN[id],put=id==='PT',wood=id==='1W'||id==='3W';
     const M=(c,r,m)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-    this.club.add(new THREE.Mesh(limbGeo(.26,.016,.012,10),M(0x1b1d20,.9,0)));
+    const K=THEME.club;
+    this.club.add(new THREE.Mesh(limbGeo(.26,.016,.012,10),M(TC(K.grip),.9,0)));
     const sg=new THREE.CylinderGeometry(.0065,.0045,L-.24,8);sg.translate(0,-(L-.24)/2-.24,0);
-    this.club.add(new THREE.Mesh(sg,M(0xc9ced3,.3,.8)));
+    this.club.add(new THREE.Mesh(sg,M(TC(K.shaft),.3,.8)));
     const head=new THREE.Group();head.position.y=-L;this.club.add(head);
-    if(wood){const h=new THREE.Mesh(new THREE.SphereGeometry(.06,20,14),M(0x1d2433,.25,.5));h.scale.set(id==='1W'?1.05:.85,.55,id==='1W'?.95:.78);h.position.set(-.045,0,-.03);head.add(h);
-      const face=new THREE.Mesh(new THREE.BoxGeometry(.08,.04,.006),M(0xb9bec4,.3,.8));face.position.set(-.045,0,.022);head.add(face);
-      const hosel=new THREE.Mesh(new THREE.CylinderGeometry(.008,.01,.05,8),M(0x1d2433,.3,.5));hosel.position.y=.02;head.add(hosel)}
-    else if(put){const h=new THREE.Mesh(new THREE.BoxGeometry(.11,.026,.028),M(0xb7bcc2,.3,.85));h.position.set(-.045,0,0);head.add(h)}
-    else{const h=new THREE.Mesh(new THREE.BoxGeometry(.078,.046,.014),M(0xc7ccd1,.28,.9));h.position.set(-.042,0,0);h.rotation.z=.12;head.add(h);
-      const hosel=new THREE.Mesh(new THREE.CylinderGeometry(.007,.009,.05,8),M(0xc7ccd1,.28,.9));hosel.position.y=.02;head.add(hosel)}
+    if(wood){const h=new THREE.Mesh(new THREE.SphereGeometry(.06,20,14),M(TC(K.wood),.25,.5));h.scale.set(id==='1W'?1.05:.85,.55,id==='1W'?.95:.78);h.position.set(-.045,0,-.03);head.add(h);
+      const face=new THREE.Mesh(new THREE.BoxGeometry(.08,.04,.006),M(TC(K.woodFace),.3,.8));face.position.set(-.045,0,.022);head.add(face);
+      const hosel=new THREE.Mesh(new THREE.CylinderGeometry(.008,.01,.05,8),M(TC(K.wood),.3,.5));hosel.position.y=.02;head.add(hosel)}
+    else if(put){const h=new THREE.Mesh(new THREE.BoxGeometry(.11,.026,.028),M(TC(K.putter),.3,.85));h.position.set(-.045,0,0);head.add(h)}
+    else{const h=new THREE.Mesh(new THREE.BoxGeometry(.078,.046,.014),M(TC(K.iron),.28,.9));h.position.set(-.042,0,0);h.rotation.z=.12;head.add(h);
+      const hosel=new THREE.Mesh(new THREE.CylinderGeometry(.007,.009,.05,8),M(TC(K.iron),.28,.9));hosel.position.y=.02;head.add(hosel)}
     this.club.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
   }
   calib(){
@@ -1252,7 +1377,7 @@ class Golfer{
 }
 let golfer=new Golfer();scene.add(golfer.root);
 let golferColor='#ffffff';
-function setGolferColor(c){golferColor=c;golfer.setColors(c,c==='#ffffff'?'#2f8a4a':c)}
+function setGolferColor(c){golferColor=c;golfer.setColors(c,c===THEME.players[0]?THEME.golfer.capForWhite:c)}
 function placeGolfer(pos,aim){golfer.place(pos,aim)}
 
 /* ── Blender로 만든 사실적인 골퍼 (MakeHuman CC0 베이스 + 게임 리그) ── */
@@ -1264,6 +1389,9 @@ class GolferReal{
     this.root=new THREE.Group();const sc=gltf.scene;this.root.add(sc);
     this.b={};this.mats={};
     sc.traverse(o=>{if(o.isBone)this.b[o.name]=o;if(o.isMesh){o.frustumCulled=false;const m=o.material;(Array.isArray(m)?m:[m]).forEach(x=>{this.mats[x.name]=x;x.color.convertLinearToSRGB()})}});
+    // THEME.golfer 에 색이 있으면 Blender 모델 기본색 대신 그 색 (재질 이름은 blender/build_golfer.py 기준)
+    const GM={skin:'Skin',pants:'Pants',belt:'Belt',shoe:'Shoe',sole:'Sole',glove:'Glove',hair:'Hair'};
+    for(const k in GM){const c=THEME.golfer[k],m=this.mats[GM[k]];if(c&&m)m.color.set(c)}
     this.root.updateMatrixWorld(true);
     this.rp={};this.rq={};this.rl={};this.par={};
     for(const n in this.b){const B=this.b[n];this.rp[n]=B.getWorldPosition(V3(0,0,0));this.rq[n]=B.getWorldQuaternion(new THREE.Quaternion());this.rl[n]={p:B.position.clone(),q:B.quaternion.clone()};this.par[n]=B.parent&&B.parent.isBone?B.parent.name:null;
@@ -1387,12 +1515,12 @@ let GRIP_CURL=1.15,GRIP_THUMB=.5,THUMB_AX=[1,0,0];
 
 /* 공 · 안내선 */
 const ballGeo=new THREE.SphereGeometry(.045,16,12);
-const balls=[0,1,2,3].map(()=>{const m=new THREE.Mesh(ballGeo,new THREE.MeshLambertMaterial({color:0xffffff}));m.visible=false;scene.add(m);return m});
+const balls=[0,1,2,3].map(()=>{const m=new THREE.Mesh(ballGeo,new THREE.MeshLambertMaterial({color:TC(THEME.ball)}));m.visible=false;scene.add(m);return m});
 const bshadows=[0,1,2,3].map(()=>{const m=new THREE.Mesh(new THREE.CircleGeometry(.045,14),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);return m});
 const DOTS=180;
-const dots=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.92,fog:false}),DOTS);dots.count=0;dots.frustumCulled=false;scene.add(dots);
-const landRing=new THREE.Mesh(new THREE.RingGeometry(.86,1,48),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.95,fog:false,depthWrite:false}));landRing.rotation.x=-Math.PI/2;scene.add(landRing);
-const landFill=new THREE.Mesh(new THREE.CircleGeometry(.86,40),new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.18,fog:false,depthWrite:false}));landFill.rotation.x=-Math.PI/2;scene.add(landFill);
+const dots=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshBasicMaterial({color:TC(THEME.guide.color),transparent:true,opacity:THEME.guide.dotsOpacity,fog:false}),DOTS);dots.count=0;dots.frustumCulled=false;scene.add(dots);
+const landRing=new THREE.Mesh(new THREE.RingGeometry(.86,1,48),new THREE.MeshBasicMaterial({color:TC(THEME.guide.color),transparent:true,opacity:THEME.guide.ringOpacity,fog:false,depthWrite:false}));landRing.rotation.x=-Math.PI/2;scene.add(landRing);
+const landFill=new THREE.Mesh(new THREE.CircleGeometry(.86,40),new THREE.MeshBasicMaterial({color:TC(THEME.guide.color),transparent:true,opacity:THEME.guide.fillOpacity,fog:false,depthWrite:false}));landFill.rotation.x=-Math.PI/2;scene.add(landFill);
 function updateGuide(){
   const p=cur(),show=(G.phase==='aim'||G.phase==='gauge')&&G.pred&&p&&G.started;
   let n=0;landRing.visible=landFill.visible=false;
@@ -1471,7 +1599,7 @@ function update(dt){
     const A=G.anim,s=G.shot;
     if(A.stage==='flight'){
       A.t+=dt/s.flight.dur;
-      if(A.t>=1){A.t=1;A.stage='roll';A.rt=0;const r=s.roll.res;if(r==='water'||r==='ob'||r==='bunker')burst(s.flight.land,r==='bunker'?'#e8d8a0':r==='water'?'#7fd0ff':'#ffffff',r==='bunker'?14:10)}
+      if(A.t>=1){A.t=1;A.stage='roll';A.rt=0;const r=s.roll.res;if(r==='water'||r==='ob'||r==='bunker')burst(s.flight.land,r==='bunker'?THEME.fx.sand:r==='water'?THEME.fx.water:THEME.fx.ob,r==='bunker'?14:10)}
       const p=s.flight.f(A.t);G.trail.push({x:p.x,y:p.y,h:s.flight.apex*4*A.t*(1-A.t)});if(G.trail.length>140)G.trail.shift();
     }else{
       A.rt+=dt*40*1.6;
@@ -1525,7 +1653,7 @@ function render(){
     if(q===p&&G.shot&&(G.phase==='flight'||G.phase==='settle')){const b=ballNow();pos=b;h=b.h;vis=true;const r=G.shot.roll.res;if(G.phase==='settle'&&(r==='water'||r==='holed'))vis=false}
     if(!G.started&&i===0){vis=true}
     m.visible=sh.visible=vis;if(!vis)return;
-    m.material.color.set(q.color==='#ffffff'?'#ffffff':q.color);
+    m.material.color.set(q.color===THEME.players[0]?THEME.ball:q.color);
     m.position.set(pos.x,h+.045,pos.y);const d=m.position.distanceTo(camera.position);const sc=Math.max(1,d*.0085/.045);m.scale.setScalar(sc);
     sh.position.set(pos.x,.02,pos.y);sh.scale.setScalar(sc*(1+h*.02));sh.material.opacity=Math.max(.08,.35-h*.006);
   });
@@ -1558,7 +1686,7 @@ function render(){
   fctx.setTransform(DPR,0,0,DPR,0,0);fctx.clearRect(0,0,CW,CH);
   G.fx.forEach(f=>{const s=proj(f.wx,.3,f.wy);if(!s.vis)return;fctx.globalAlpha=Math.max(0,f.life);fctx.fillStyle=f.col;fctx.beginPath();fctx.arc(s.x+f.x,s.y+f.y,3*f.life+1,0,7);fctx.fill()});fctx.globalAlpha=1;
   const wl=Math.hypot(G.wsx||0,G.wsy||0),spd=G.wind.spd;
-  if(spd>.3&&wl>.05){fctx.lineCap='round';fctx.lineWidth=1.5;G.streaks.forEach(st=>{const L=(6+spd*3.2)*st.l;fctx.strokeStyle=`rgba(255,255,255,${.1+spd*.018})`;fctx.beginPath();fctx.moveTo(st.x,st.y);fctx.lineTo(st.x-G.wsx/wl*L,st.y-G.wsy/wl*L);fctx.stroke()})}
+  if(spd>.3&&wl>.05){fctx.lineCap='round';fctx.lineWidth=1.5;G.streaks.forEach(st=>{const L=(6+spd*3.2)*st.l;fctx.strokeStyle=`rgba(${THEME.wind.streak},${.1+spd*.018})`;fctx.beginPath();fctx.moveTo(st.x,st.y);fctx.lineTo(st.x-G.wsx/wl*L,st.y-G.wsy/wl*L);fctx.stroke()})}
 }
 
 /* ================== 셋업 ================== */

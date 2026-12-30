@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>오늘부터 골퍼</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<!--STYLES-->
+</head>
+<body>
+<div id="app">
+  <div id="hud">
+    <div class="hole"><b id="hTxt">HOLE 1</b><span id="parTxt">PAR 4</span></div>
+    <div class="who"><div class="nm"><span class="dot" id="whoDot"></span><span id="whoTxt">-</span></div><small id="strokeTxt"></small></div>
+    <div class="wind"><canvas id="windC" width="104" height="104" style="width:46px;height:46px"></canvas><div><b id="wSpd">0.0 m/s</b><small id="wRel">-</small></div></div>
+  </div>
+  <div id="plist"></div>
+  <div id="stage">
+    <canvas id="gl"></canvas>
+    <canvas id="fx"></canvas>
+    <div class="lbl" id="lblPin"></div>
+    <div class="lbl land" id="lblLand"></div>
+    <canvas id="mini" title="코스 지도"></canvas>
+    <div class="minicap">지도</div>
+    <button class="topbtn" id="menuBtn" title="스코어카드">☰</button>
+    <div id="mapView"><canvas id="mapC"></canvas><div class="mapcap">코스 지도 · 보기 전용 (터치하면 닫혀요)</div></div>
+    <div id="gauge"><div class="cap">POWER</div><div class="g-track"><div class="g-zone" id="gZone"><span>PERFECT</span></div><div class="g-mark" id="gMark"></div></div><div class="g-num" id="gNum"></div></div>
+    <div id="toast"></div>
+    <div id="banner"><div class="bx"><b id="bTitle"></b><small id="bSub"></small></div></div>
+    <div id="fxText"></div>
+    <div id="fxSub"></div>
+  </div>
+  <div id="panel">
+    <div class="clubs" id="clubs"></div>
+    <div class="row">
+      <div class="aimbox"><button id="aimL">◀</button><div><small>방향</small><b id="aimTxt">핀 정면</b></div><button id="aimR">▶</button></div>
+      <div class="impact"><canvas id="impC" width="104" height="104"></canvas><small id="impTxt">정타</small></div>
+      <div class="info">
+        <div><span>핀까지</span><b id="dTxt">-</b></div>
+        <div><span>라이</span><b id="lieTxt">-</b></div>
+        <div><span>무풍 예상</span><b id="expTxt">-</b></div>
+      </div>
+    </div>
+    <button id="shotBtn">스윙 시작</button>
+    <div id="tip"></div>
+  </div>
+
+  <!-- 처음 화면 -->
+  <div class="modal on" id="home"><div class="sheet">
+    <div class="title">오늘부터 골퍼</div>
+    <div class="sub">바람 · 클럽 · 타점 · 퍼펙트존으로 배우는 골프 첫걸음</div>
+    <div class="coinbar"><span class="coin">🪙</span><b id="coinTxt">0</b><small>골드</small><span class="prog" id="progTxt"></span></div>
+    <button class="big" id="soloBtn">혼자하기 <small>스테이지</small></button>
+    <button class="big alt" id="multiBtn">같이하기</button>
+    <button class="ghost" id="clubBtn">클럽 성장 <small style="color:#8a978d">· 준비 중</small></button>
+    <button class="ghost" id="bookBtn">클럽 도감 · 게임 방법</button>
+    <div class="legal"><a href="#" data-page="privacy.html">개인정보처리방침</a> · <a href="#" data-page="terms.html">이용약관</a></div>
+  </div></div>
+
+  <!-- 스테이지 목록 -->
+  <div class="modal" id="stages"><div class="sheet">
+    <div class="sheethead"><button class="back" data-go="home">‹</button><div class="title" style="font-size:26px">스테이지</div><span class="coinmini">🪙 <b id="coinTxt2">0</b></span></div>
+    <div class="seg chtabs" id="chTabs"></div>
+    <div class="chdesc" id="chDesc"></div>
+    <div class="sgrid" id="sgrid"></div>
+    <div class="hint">별 1개: 클리어 · 별 2개: 파 이하 · 별 3개: 언더파(버디 이상). 처음 클리어하면 골드 2배!</div>
+  </div></div>
+
+  <!-- 스테이지 안내 -->
+  <div class="modal" id="stageInfo"><div class="sheet">
+    <div class="sheethead"><button class="back" data-go="stages">‹</button><div class="title" style="font-size:28px" id="siTitle">STAGE 1</div><span></span></div>
+    <div class="sitheme" id="siTheme"></div>
+    <div class="siinfo" id="siInfo"></div>
+    <button class="big" id="siStart">시작</button>
+  </div></div>
+
+  <!-- 스테이지 결과 -->
+  <div class="modal" id="stageRes"><div class="sheet">
+    <div class="title" style="font-size:30px" id="srTitle">STAGE CLEAR!</div>
+    <div class="srstars" id="srStars"></div>
+    <div class="srline" id="srLine"></div>
+    <div class="srcoin" id="srCoin"></div>
+    <div style="overflow-x:auto;margin-top:10px"><table id="srTbl"></table></div>
+    <button class="big" id="srNext">다음 스테이지</button>
+    <button class="ghost" id="srRetry">다시 하기</button>
+    <button class="ghost" id="srList">스테이지 목록</button>
+  </div></div>
+
+  <!-- 같이하기 (방 만들기) -->
+  <div class="modal" id="setup"><div class="sheet">
+    <div class="sheethead"><button class="back" data-go="home">‹</button><div class="title" style="font-size:26px">같이하기</div><span></span></div>
+    <div class="field"><label>인원</label>
+      <div class="seg" id="segCount"><button data-v="2" class="on">2명</button><button data-v="3">3명</button><button data-v="4">4명</button></div>
+      <div class="names" id="names"></div>
+      <div class="hint">지금은 한 기기에서 번갈아 쳐요. 방 코드·카톡 초대로 각자 폰에서 치는 온라인 같이하기는 서버 연결 단계에서 붙어요.</div>
+    </div>
+    <div class="field"><label>홀 수</label>
+      <div class="seg" id="segHoles"><button data-v="1">1홀</button><button data-v="3" class="on">3홀</button><button data-v="9">9홀</button><button data-v="18">18홀</button></div>
+    </div>
+    <button class="big" id="startBtn">방 만들고 시작</button>
+  </div></div>
+
+  <!-- 스코어카드 -->
+  <div class="modal" id="card"><div class="sheet">
+    <div class="title" id="cardTitle" style="font-size:28px">HOLE 1 결과</div>
+    <div id="cardRes" style="margin-top:10px"></div>
+    <div style="overflow-x:auto;margin-top:10px"><table id="cardTbl"></table></div>
+    <div class="hint" id="cardHint"></div>
+    <button class="big" id="cardNext">다음 홀</button>
+    <button class="ghost" id="cardClose" style="display:none">닫기</button>
+    <button class="ghost" id="cardQuit" style="display:none;color:#c0392b">그만하고 나가기</button>
+  </div></div>
+
+  <!-- 클럽 도감 -->
+  <div class="modal" id="book"><div class="sheet">
+    <div class="title" style="font-size:26px">클럽 도감</div>
+    <div class="sub">로프트(클럽 페이스 각도)가 클수록 공이 높이 뜨고, 짧게 날아가고, 바람을 많이 타요.</div>
+    <table class="book" id="bookTbl"></table>
+    <div class="howto" style="margin-top:10px">
+      <p><b>① 클럽</b> — 남은 거리에 맞는 클럽을 고르세요. 자동으로 추천 클럽이 선택돼요.</p>
+      <p><b>② 방향</b> — 화면을 좌우로 밀거나 ◀ ▶로 겨냥해요. 흰 점선 안내선은 <u>바람이 없을 때</u> 예상 궤적이에요. 왼쪽 위 작은 지도를 누르면 코스 전체를 위에서 볼 수 있어요(보기 전용).</p>
+      <p><b>③ 타점</b> — 공의 어디를 칠지 골라요. 윗부분은 낮게 깔려서 많이 구르고, 아랫부분은 높이 떠서 바람을 많이 타요. 오른쪽을 치면 왼쪽으로 휘는 드로우, 왼쪽을 치면 오른쪽으로 휘는 페이드.</p>
+      <p><b>④ 힘</b> — 게이지가 오르내릴 때 멈추세요. 빛나는 <b>퍼펙트존</b>은 핀까지 거리에 맞춰 위치가 바뀌어요. 맞추면 <b style="color:#e0442a">CRITICAL!</b> — 가까울 땐 거리·방향이 정확해지고, 멀어서 닿지 않을 땐 최대 힘의 1.1배까지 날아가요.</p>
+      <p><b>⑤ 바람</b> — 한 턴이 끝날 때마다 60% 확률로 유지, 40% 확률로 바뀌어요. 퍼펙트존은 바람을 계산하지 않으니 직접 판단하세요!</p>
+    </div>
+    <button class="big" id="bookClose">닫기</button>
+  </div></div>
+</div>
+
+<!--GOLFER-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<!--CONFIG-->
+<!--SCRIPTS-->
+</body>
+</html>

@@ -9,9 +9,13 @@
 ## 구조
 
 ```
-src/                 화면 소스
-  golf.html          화면·게임 코드 (Three.js r128, 골퍼는 GLTF)
+src/                 화면 소스 (디자인 바꾸는 법: DESIGN.md)
+  index.html         화면 뼈대(HTML)
+  styles/*.css       화면 스타일 — tokens.css에 색·글꼴·버튼 디자인 값
+  theme.js           3D·코스·나무·깃발·공·골퍼 옷 색 (THEME)
+  js/*.js            게임 코드 (번호 순서대로 이어 붙임)
   build.py           → game/index.html (앱용), preview.html (아티팩트 미리보기용, 모델을 base64로 넣은 한 파일)
+tools/shots.mjs      디자인 확인 스크린샷 (같은 코스로 10장)
 game/                앱에 들어가는 게임 화면 (app/scripts/build-web.mjs가 app/www로 복사)
   js/config.js       서버 주소 (앱 빌드 때 앱용으로 바뀜)
   js/three.min.js    Three.js r128 (앱이 인터넷 없이도 뜨게 파일로 둠)
@@ -33,7 +37,7 @@ blender/             골퍼 캐릭터 생성 스크립트 (Blender 4.2+ / bpy + 
   ios-testflight.yml 수동 실행 → TestFlight 업로드
 ```
 
-화면을 고치면 `python3 src/build.py`로 `game/index.html`을 다시 만들어 같이 커밋해요.
+화면을 고치면 `python3 src/build.py`로 `game/index.html`을 다시 만들어 같이 커밋해요. 디자인 값 위치는 [DESIGN.md](DESIGN.md), Claude Code 작업 규칙은 [CLAUDE.md](CLAUDE.md).
 
 ## 게임
 
