@@ -11,10 +11,14 @@
 | 버튼 모양·크기·여백 등 화면 요소 모양 | `src/styles/hud.css` · `stage.css` · `panel.css` · `screens.css` | 파일 맨 위 설명 참고 |
 | 화면 구성(버튼 순서, 문구, 팝업 내용) | `src/index.html` | `<!-- 처음 화면 -->` 등 주석 |
 | 코스 잔디·러프·그린·물·벙커·OB 색, 페어웨이 줄무늬 | `src/theme.js` | `THEME.course` |
-| 하늘 안개·빛 | `src/theme.js` | `THEME.sky` |
-| 나무 색·비율·숲 나무 수 | `src/theme.js` | `THEME.trees` |
-| 나무 모양(가지 층, 잎 덩어리) | `src/js/55-nature.js` | `makePine`, `makeBroad` |
-| 먼 산 색 | `src/theme.js` | `THEME.mountains` |
+| 잔디 결 진하기, 벙커 파인 정도 | `src/theme.js` | `THEME.course.detail`, `bunkerDepth` |
+| 해 방향(그림자 길이)·그림자 범위 | `src/theme.js` | `THEME.sky.sunDir`, `shadowRange` |
+| 잔디·러프·모래 질감 그림 | `tools/make-textures.mjs` → `game/assets/tex/*.jpg` | 회색 평균의 결만 담당, 색은 `THEME.course` |
+| 하늘·구름 색, 안개·빛, 구름 흐르는 빠르기 | `src/theme.js` | `THEME.sky` |
+| 나무 색·비율·숲 나무 수, 그린 뒤 나무 비율 | `src/theme.js` | `THEME.trees` |
+| 나무 모양(가지 층, 잎 뭉치) | `src/js/55-nature.js` | `makePine`, `makeBroad` (먼 숲 그림 `farMat`은 이 모양을 찍어서 자동으로 만들어짐) |
+| 잎·솔가지·나무껍질 그림 | `src/js/55-nature.js` | `TREE_TEX` |
+| 먼 산 색·높이, 구름 양 | `src/theme.js` | `THEME.mountains`, `THEME.sky.cloudCover` → 바꾼 뒤 `node tools/make-sky.mjs`로 그림을 다시 만들고 빌드 |
 | 깃발·깃대·홀컵 색 | `src/theme.js` | `THEME.flag` |
 | 깃발 모양·펄럭임 | `src/js/56-course3d.js`(모양), `src/js/80-loop.js`(펄럭임, `flagCloth`) | |
 | 깃발 천 그림(홀 번호) | `src/js/55-nature.js` | `flagTexture` |
@@ -24,8 +28,9 @@
 | 플레이어 1~4 색 (공 테두리·셔츠·모자) | `src/theme.js` | `THEME.players` |
 | 골퍼 옷·피부·머리 색 | `src/theme.js` | `THEME.golfer` (null이면 모델 기본색) |
 | 골퍼 몸·옷 모양 | `blender/build_golfer.py` → `game/assets/golfer.glb` | README의 "골퍼 캐릭터 다시 만들기" |
-| 클럽 색 | `src/theme.js` | `THEME.club` |
-| 클럽 모양 | `src/js/60-golfer.js` | `setClubMeshes` |
+| 클럽 색(헤드·샤프트·조준 표시) | `src/theme.js` | `THEME.club` |
+| 클럽 모양, 금속에 비치는 풍경 | `src/js/60-golfer.js` | `setClubMeshes`, `CLUB_ENV` |
+| 공 딤플 | `src/js/70-play.js` | `DIMPLE` |
 | 카메라 위치(골퍼 뒤 시점, 퍼팅 시점) | `src/js/80-loop.js` | `aimView` |
 | 앱 아이콘·스플래시 | `app/assets/*.png` → `cd app && npx @capacitor/assets generate` | |
 | 안내 페이지(today-golf.ohsangplay.com) | `web/index.html` | 파일 안 `<style>` |
@@ -40,7 +45,9 @@
 | `30-flow.js` | 턴·홀·라운드 진행, 스코어카드 |
 | `40-ui.js` | 클럽 칩, HUD, 팁, 토스트, 바람 나침반, 타점 공 |
 | `50-scene.js` | 3D 장면·카메라, 위에서 본 코스 그림(`drawTop`: 3D 바닥 텍스처와 지도 공용) |
-| `55-nature.js` | 나무·먼 산·깃발 천 |
+| `52-ground.js` | 바닥 재질(잔디·모래 결, 그린·벙커 경계, 벙커 음영) |
+| `54-sky.js` | 하늘·구름·먼 산 (파노라마 그림 비추기) |
+| `55-nature.js` | 나무·깃발 천 |
 | `56-course3d.js` | 코스 3D 배치(바닥, 나무 심기, 깃대, 컵, 경사 화살표, 말뚝) |
 | `60-golfer.js` | 골퍼(기본 모델 + Blender 모델), 스윙 자세, 클럽 |
 | `70-play.js` | 공·안내선, 화면 드래그 조준, 지도 |

@@ -44,6 +44,11 @@ function lsecs(A,B,rs,e){const dir=B.clone().sub(A),L=dir.length();dir.normalize
 
 const CLUB_LEN={'1W':1.12,'3W':1.06,'5I':.97,'7I':.94,'9I':.91,'PW':.9,'SW':.89,'PT':.86};
 const BALL_X={'1W':.11,'3W':.08,'5I':.04,'7I':.02,'9I':0,'PW':0,'SW':0,'PT':.04};
+// 클럽 금속에 비치는 풍경(위 하늘, 아래 잔디)과 페이스 홈 그림. 켤 때 작게 그린다
+const CLUB_ENV=(()=>{const S=THEME.sky,f=k=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');
+  if(k===2)x.fillStyle=S.top;else if(k===3)x.fillStyle=THEME.course.fairway;else{const g=x.createLinearGradient(0,0,0,64);g.addColorStop(0,S.top);g.addColorStop(.3,'#ffffff');g.addColorStop(.49,S.bottom);g.addColorStop(.52,THEME.trees.trunk);g.addColorStop(.62,THEME.course.rough);g.addColorStop(1,THEME.course.fairway);x.fillStyle=g}
+  x.fillRect(0,0,64,64);return c};const t=new THREE.CubeTexture([0,1,2,3,4,5].map(f));t.needsUpdate=true;return t})();
+const CLUB_FACE=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,64,64);x.fillStyle='#8a8d92';for(let y=6;y<60;y+=6)x.fillRect(10,y,44,1.6);const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t})();
 const ADIR={1:V3(.07,-1,0).normalize(),[-1]:V3(-.07,-1,0).normalize()};
 class Golfer{
   constructor(){
@@ -120,7 +125,7 @@ class Golfer{
     });
     // 클럽 · 그림자
     this.club=new THREE.Group();root.add(this.club);
-    this.shadow=new THREE.Mesh(new THREE.CircleGeometry(.55,24),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.2,depthWrite:false}));this.shadow.rotation.x=-Math.PI/2;this.shadow.position.y=.02;this.shadow.scale.set(1,.75,1);root.add(this.shadow);
+    this.shadow=new THREE.Mesh(new THREE.CircleGeometry(.55,24),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:THEME.golfer.contactShadow,depthWrite:false}));this.shadow.rotation.x=-Math.PI/2;this.shadow.position.y=.02;this.shadow.scale.set(1,.75,1);root.add(this.shadow);
     this.UA=.31;this.FA=.29;this.TH=.45;this.SH=.44;
     this.clubId=null;this.setClub('7I');
   }
@@ -128,29 +133,56 @@ class Golfer{
   setClub(id){
     if(id===this.clubId)return;this.clubId=id;this.setClubMeshes(id);this.calib();
   }
+  // 클럽: 헤드는 바닥에 놓인 자세로 만든다 (원점=샤프트 끝, 토=-x, 페이스=+z, 바닥=y -.028). 눕는 각도는 calib에서 맞춤
   setClubMeshes(id){
     while(this.club.children.length){const c=this.club.children.pop();c.traverse(o=>o.geometry&&o.geometry.dispose())}
-    const L=CLUB_LEN[id],put=id==='PT',wood=id==='1W'||id==='3W';
-    const M=(c,r,m)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-    const K=THEME.club;
-    this.club.add(new THREE.Mesh(limbGeo(.26,.016,.012,10),M(TC(K.grip),.9,0)));
-    const sg=new THREE.CylinderGeometry(.0065,.0045,L-.24,8);sg.translate(0,-(L-.24)/2-.24,0);
-    this.club.add(new THREE.Mesh(sg,M(TC(K.shaft),.3,.8)));
-    const head=new THREE.Group();head.position.y=-L;this.club.add(head);
-    if(wood){const h=new THREE.Mesh(new THREE.SphereGeometry(.06,20,14),M(TC(K.wood),.25,.5));h.scale.set(id==='1W'?1.05:.85,.55,id==='1W'?.95:.78);h.position.set(-.045,0,-.03);head.add(h);
-      const face=new THREE.Mesh(new THREE.BoxGeometry(.08,.04,.006),M(TC(K.woodFace),.3,.8));face.position.set(-.045,0,.022);head.add(face);
-      const hosel=new THREE.Mesh(new THREE.CylinderGeometry(.008,.01,.05,8),M(TC(K.wood),.3,.5));hosel.position.y=.02;head.add(hosel)}
-    else if(put){const h=new THREE.Mesh(new THREE.BoxGeometry(.11,.026,.028),M(TC(K.putter),.3,.85));h.position.set(-.045,0,0);head.add(h)}
-    else{const h=new THREE.Mesh(new THREE.BoxGeometry(.078,.046,.014),M(TC(K.iron),.28,.9));h.position.set(-.042,0,0);h.rotation.z=.12;head.add(h);
-      const hosel=new THREE.Mesh(new THREE.CylinderGeometry(.007,.009,.05,8),M(TC(K.iron),.28,.9));hosel.position.y=.02;head.add(hosel)}
-    this.club.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
+    const L=CLUB_LEN[id],put=id==='PT',wood=id==='1W'||id==='3W',K=THEME.club;
+    // 금속: 하늘·잔디가 비치는 작은 환경 그림을 쓴다
+    const M=(c,refl,sh)=>new THREE.MeshPhongMaterial({color:TC(c),specular:new THREE.Color(refl,refl,refl),shininess:sh||60,envMap:CLUB_ENV,combine:THREE.MixOperation,reflectivity:refl});
+    const add=(p,g,m,x,y,z)=>{const o=new THREE.Mesh(g,m);o.position.set(x||0,y||0,z||0);p.add(o);return o};
+    const grip=new THREE.LatheGeometry([[0,0],[.0135,0],[.015,-.004],[.0145,-.02],...Array.from({length:18},(_,i)=>[.0142-.0032*i/17-(i%2)*.0007,-.03-i*.0128]),[.0105,-.262],[.006,-.264]].map(a=>new THREE.Vector2(a[0],a[1])).reverse(),12);
+    add(this.club,grip,M(K.grip,.04,10));
+    const sg=new THREE.CylinderGeometry(.0068,.0046,L-.25,10);sg.translate(0,-(L-.25)/2-.25,0);
+    add(this.club,sg,wood?M(K.graphite,.18,80):M(K.shaft,.45,90));
+    const head=this.clubHead=new THREE.Group();head.position.y=-L;head.rotation.z=.5;this.club.add(head);
+    const fer=add(this.club,new THREE.CylinderGeometry(.0062,.0085,.022,10),M(K.grip,.1,60),0,-L+.052,0);
+    const hosel=add(this.club,new THREE.CylinderGeometry(.0085,.0095,.062,12),M(wood?K.wood:put?K.putter:K.iron,wood?.25:.45,90),0,-L+.012,0);
+    const steel=()=>M(put?K.putter:K.iron,.45,70);
+    if(wood){
+      const big=id==='1W'?1:.84,g=new THREE.SphereGeometry(1,32,22),p=g.attributes.position;
+      for(let i=0;i<p.count;i++){let x=p.getX(i),y=p.getY(i),z=p.getZ(i);const bk=Math.max(0,-z);
+        const zz=z>0?Math.min(z*.05,.0125-.004*x*x):-.092*Math.pow(bk,.92);
+        const yy=y>0?Math.pow(y,.85)*(.036-.017*bk):-Math.pow(-y,.7)*(.027-.004*bk);
+        p.setXYZ(i,(-.046+x*(.062-.012*bk*bk))*big,yy*big-.001+(big<1?-.004:0),zz*big)}
+      g.computeVertexNormals();add(head,g,M(K.wood,.22,120));
+      const f=new THREE.CircleGeometry(1,28),q=f.attributes.position;for(let i=0;i<q.count;i++){const x=q.getX(i),y=q.getY(i);q.setXYZ(i,(-.046+x*.047)*big,(y>0?y*.026:y*.021)*big+(big<1?-.004:0),(.0136-.004*x*x)*big)}
+      f.computeVertexNormals();const fm=M(K.woodFace,.25,60);fm.map=CLUB_FACE;add(head,f,fm);
+      const mark=new THREE.Shape();mark.moveTo(-.006,0);mark.lineTo(.006,0);mark.lineTo(0,.009);const mk=add(head,new THREE.ShapeGeometry(mark),new THREE.MeshBasicMaterial({color:TC(K.mark)}),-.046*big,.0352*big+(big<1?-.004:0),-.008);mk.rotation.x=-Math.PI/2+.05;
+    }else if(put){
+      const bar=(w,h,d,r)=>{const s=new THREE.Shape(),a=w/2-r,b=h/2-r;s.absarc(a,b,r,0,Math.PI/2);s.absarc(-a,b,r,Math.PI/2,Math.PI);s.absarc(-a,-b,r,Math.PI,Math.PI*1.5);s.absarc(a,-b,r,Math.PI*1.5,Math.PI*2);const g=new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:.0012,bevelThickness:.0012,bevelSegments:2,curveSegments:5});return g};
+      add(head,bar(.108,.027,.012,.006),steel(),-.044,-.0135,.001);
+      const fl=add(head,bar(.088,.034,.007,.014),steel(),-.044,-.018,-.017);fl.rotation.x=Math.PI/2;
+      add(head,new THREE.BoxGeometry(.003,.0012,.03),new THREE.MeshBasicMaterial({color:TC(K.mark)}),-.044,-.0165,-.018);
+      add(head,new THREE.PlaneGeometry(.088,.019),M(K.woodFace,.15,30),-.044,-.0135,.0146);
+    }else{
+      // 아이언: 토 쪽이 높은 날 + 아래쪽이 두꺼운 뒷면, 번호가 클수록 많이 누움(로프트)
+      const loft={'5I':.47,'7I':.59,'9I':.73,PW:.8,SW:.98}[id]||.6,tall=id==='SW'||id==='PW'?1.1:1;
+      const blade=(k)=>{const s=new THREE.Shape(),t=.05*tall*k;s.moveTo(.004,-.004);s.lineTo(.002,-.02);s.quadraticCurveTo(-.004,-.027,-.018,-.028);s.quadraticCurveTo(-.05,-.030,-.07,-.024);s.quadraticCurveTo(-.086,-.018,-.085,-.028+t*.72);s.quadraticCurveTo(-.083,-.028+t,-.070,-.028+t);s.lineTo(-.012,-.028+.031*k);s.quadraticCurveTo(-.004,.003,.004,.002);return s};
+      const w=new THREE.Group();w.position.y=-.028;w.rotation.x=-loft;w.scale.set(1.12,1.12,1.12);head.add(w);
+      const ex=(s,d,b)=>new THREE.ExtrudeGeometry(s,{depth:d,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:2,curveSegments:8});
+      add(w,ex(blade(1),.0035,.001),steel(),0,.028,0);
+      const low=new THREE.Shape();low.moveTo(-.012,-.027);low.quadraticCurveTo(-.05,-.029,-.07,-.023);low.quadraticCurveTo(-.081,-.017,-.079,-.008);low.quadraticCurveTo(-.05,-.013,-.012,-.014);add(w,ex(low,.007,.0015),steel(),0,.028,-.0085);
+      const fs=new THREE.Shape();fs.moveTo(-.016,-.0245);fs.lineTo(-.066,-.0235);fs.lineTo(-.066,-.028+.043*tall);fs.lineTo(-.016,-.0005);const fg=new THREE.ShapeGeometry(fs),uv=fg.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,.5+(uv.getX(i)+.041)*4,.5+(uv.getY(i)+.006)*15);
+      const fm=M(K.iron,.25,40);fm.map=CLUB_FACE;add(w,fg,fm,0,.028,.0047);
+    }
+    this.club.traverse(o=>{if(o.isMesh)o.frustumCulled=false});castShadows(this.club);
   }
   calib(){
     const put=this.clubId==='PT',L=CLUB_LEN[this.clubId];this.put=put;
     this.pelY=put?.94:.965;this.tilt0=put?.72:.5;this.side0=put?.02:.12;
     this.stance=put?.15:(this.clubId==='1W'?.24:.21);
     this.G0=put?V3(.03,.9,.34):V3(.06,.86,.42);
-    const bx=BALL_X[this.clubId],hb=put?.04:.035,dy=this.G0.y-.03,dx=this.G0.x-bx+hb;
+    const bx=BALL_X[this.clubId],hb=put?.06:.064,dy=this.G0.y-.03,dx=this.G0.x-bx+hb;
     this.ballD=this.G0.z+Math.sqrt(Math.max(.01,L*L-dy*dy-dx*dx));this.ballX=bx;
     const H0=V3(bx-hb,.03,this.ballD);
     this.d0=H0.clone().sub(this.G0).normalize();
@@ -256,7 +288,7 @@ class GolferReal{
     this.leg={};['l','r'].forEach(k=>{const dT=P['calf_'+k].clone().sub(P['thigh_'+k]).normalize(),dC=P['foot_'+k].clone().sub(P['calf_'+k]).normalize();
       let n=dT.clone().cross(dC);if(n.length()<1e-3)n=dT.clone().cross(V3(0,0,1));this.leg[k]={dT,dC,n:n.normalize()}});
     this.club=new THREE.Group();this.root.add(this.club);
-    this.shadow=new THREE.Mesh(new THREE.CircleGeometry(.5,24),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.2,depthWrite:false}));this.shadow.rotation.x=-Math.PI/2;this.shadow.position.y=.02;this.shadow.scale.set(1,.75,1);this.root.add(this.shadow);
+    this.shadow=new THREE.Mesh(new THREE.CircleGeometry(.5,24),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:THEME.golfer.contactShadow,depthWrite:false}));this.shadow.rotation.x=-Math.PI/2;this.shadow.position.y=.02;this.shadow.scale.set(1,.75,1);this.root.add(this.shadow);
     this.clubId=null;this.setClub('7I');
   }
   setColors(shirt,cap){if(this.mats.Shirt)this.mats.Shirt.color.set(shirt==='#ffffff'?'#f4f4f4':shirt);if(this.mats.Cap)this.mats.Cap.color.set(cap)}
@@ -268,10 +300,12 @@ class GolferReal{
     this.pose(0,true);
     const C=this._bp('upperarm_l').add(this._bp('upperarm_r')).multiplyScalar(.5);
     this.G0=C.clone().add(put?V3(.03,-.44,.13):V3(.05,-.47,.17));
-    const bx=BALL_X[this.clubId],hb=put?.04:.035,dy=this.G0.y-.03,dx=this.G0.x-bx+hb;
+    const bx=BALL_X[this.clubId],hb=put?.06:.064,dy=this.G0.y-.03,dx=this.G0.x-bx+hb;
     this.ballD=this.G0.z+Math.sqrt(Math.max(.01,L*L-dy*dy-dx*dx));this.ballX=bx;
     const H0=V3(bx-hb,.03,this.ballD);
     this.d0=H0.clone().sub(this.G0).normalize();
+    this.ballD+=.044;                                          // 공은 샤프트 끝이 아니라 헤드 가운데 앞에
+    this.clubHead.rotation.z=Math.asin(clamp(this.d0.z,-1,1)); // 헤드 바닥이 땅과 나란하게
     this.C0=C.clone();this.C0.y-=.06;
     this.n=V3(1,0,0).cross(H0.clone().sub(this.C0).normalize()).normalize();
     const Y=this.d0.clone().negate(),X0=V3(1,0,0),Z=X0.addScaledVector(Y,-X0.dot(Y)).normalize(),X=Y.clone().cross(Z);
@@ -348,7 +382,7 @@ class GolferReal{
 let GRIP_CURL=1.15,GRIP_THUMB=.5,THUMB_AX=[1,0,0];
 (function loadReal(){
   if(!THREE.GLTFLoader)return;
-  const done=gltf=>{try{const g=new GolferReal(gltf);scene.remove(golfer.root);golfer=g;scene.add(g.root);setGolferColor(golferColor);G.realGolfer=true}catch(e){console.error('golfer load',e)}};
+  const done=gltf=>{try{const g=new GolferReal(gltf);scene.remove(golfer.root);golfer=g;castShadows(g.root);g.root.traverse(o=>{if(o.isSkinnedMesh)o.receiveShadow=true});scene.add(g.root);setGolferColor(golferColor);G.realGolfer=true}catch(e){console.error('golfer load',e)}};
   const fail=e=>console.warn('골퍼 모델 로드 실패 — 기본 모델 사용',e);
   const el=document.getElementById('golferGLB');
   if(el){ // 미리보기: 한 파일 안에 모델을 넣어 둔다

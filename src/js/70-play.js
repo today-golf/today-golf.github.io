@@ -1,7 +1,11 @@
 /* 공 · 안내선 */
-const ballGeo=new THREE.SphereGeometry(.045,16,12);
-const balls=[0,1,2,3].map(()=>{const m=new THREE.Mesh(ballGeo,new THREE.MeshLambertMaterial({color:TC(THEME.ball)}));m.visible=false;scene.add(m);return m});
-const bshadows=[0,1,2,3].map(()=>{const m=new THREE.Mesh(new THREE.CircleGeometry(.045,14),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);return m});
+const ballGeo=new THREE.SphereGeometry(.045,32,24);
+// 딤플: 구 위에 고르게 흩은 점을 펼친 그림에 그려 요철로 쓴다
+const DIMPLE=(()=>{const c=document.createElement('canvas');c.width=512;c.height=256;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,512,256);const n=330;
+  for(let i=0;i<n;i++){const y=1-2*(i+.5)/n,v=Math.acos(y)/Math.PI*256,u=(i*.381966%1)*512,rx=Math.min(120,7.2/Math.max(.05,Math.sqrt(1-y*y)));[-512,0,512].forEach(o=>{x.save();x.translate(u+o,v);x.scale(rx/7.2,1);const g=x.createRadialGradient(0,0,1,0,0,7.2);g.addColorStop(0,'#555');g.addColorStop(.7,'#777');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.beginPath();x.arc(0,0,7.2,0,7);x.fill();x.restore()})}
+  const t=new THREE.CanvasTexture(c);t.anisotropy=4;return t})();
+const balls=[0,1,2,3].map(()=>{const m=new THREE.Mesh(ballGeo,new THREE.MeshPhongMaterial({color:TC(THEME.ball),bumpMap:DIMPLE,bumpScale:.0012,specular:0x333333,shininess:50}));m.visible=false;scene.add(m);return m});
+const bshadows=[0,1,2,3].map(()=>{const m=new THREE.Mesh(new THREE.CircleGeometry(.045,28),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.35,depthWrite:false}));m.rotation.x=-Math.PI/2;m.visible=false;scene.add(m);return m});
 const DOTS=180;
 const dots=new THREE.InstancedMesh(new THREE.SphereGeometry(1,8,6),new THREE.MeshBasicMaterial({color:TC(THEME.guide.color),transparent:true,opacity:THEME.guide.dotsOpacity,fog:false}),DOTS);dots.count=0;dots.frustumCulled=false;scene.add(dots);
 const landRing=new THREE.Mesh(new THREE.RingGeometry(.86,1,48),new THREE.MeshBasicMaterial({color:TC(THEME.guide.color),transparent:true,opacity:THEME.guide.ringOpacity,fog:false,depthWrite:false}));landRing.rotation.x=-Math.PI/2;scene.add(landRing);

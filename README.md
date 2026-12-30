@@ -20,6 +20,8 @@ game/                앱에 들어가는 게임 화면 (app/scripts/build-web.mj
   js/config.js       서버 주소 (앱 빌드 때 앱용으로 바뀜)
   js/three.min.js    Three.js r128 (앱이 인터넷 없이도 뜨게 파일로 둠)
   js/GLTFLoader.js   Three.js r128 GLTF 로더
+  assets/tex/*.jpg   잔디·러프·모래 질감 (tools/make-textures.mjs로 생성)
+  assets/tex/*.webp  구름·먼 산 파노라마 (tools/make-sky.mjs로 생성)
   assets/golfer.glb  골퍼 캐릭터 (blender/build_golfer.py로 생성)
 web/                 안내 페이지 → GitHub Pages (CNAME: today-golf.ohsangplay.com)
   index.html         앱 다운로드 링크 (스토어 주소·출시 예정 표시는 파일 아래 스크립트에서)
@@ -50,7 +52,7 @@ blender/             골퍼 캐릭터 생성 스크립트 (Blender 4.2+ / bpy + 
 ## 골퍼 캐릭터 다시 만들기
 
 ```
-pip install bpy            # Blender 파이썬 모듈
+pip install bpy            # Blender 파이썬 모듈 (bpy 5.3 = Python 3.13)
 git clone --depth 1 https://github.com/makehumancommunity/mpfb2 /tmp/mpfb2
 mkdir -p ~/.config/blender/<버전>/extensions/user_default && cp -r /tmp/mpfb2/src/mpfb ~/.config/blender/<버전>/extensions/user_default/mpfb
 python3 blender/build_golfer.py blender   # → blender/golfer.glb, golfer.blend

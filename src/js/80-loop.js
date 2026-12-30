@@ -70,6 +70,7 @@ function render(){
     golfer.setClub(flying?G.shot.club.id:CLUBS[G.club].id);
     if(flying)placeGolfer(G.shot.start,G.shot.a);else placeGolfer(p.pos,G.aim);
     golfer.pose(G.swingAng||0);
+    {const b=flying?ballNow():p.pos;aimSun(b.x,b.y)}  // 그림자 범위가 공을 따라감
     golfer.visible=!(p.done&&G.phase!=='flight'&&G.phase!=='settle');
   }
   // 공
@@ -95,6 +96,7 @@ function render(){
       const flap=Math.sin(x*8-tm*fr*.9)*amp*.35*kk;
       p.setXYZ(i,.016+xs*ct,y-xs*st+flap,wv)}
     p.needsUpdate=true;flagCloth.geometry.computeVertexNormals()}
+  skyMat.uniforms.uT.value=performance.now()/1000*THEME.sky.cloudSpeed;
   updateGuide();
   renderer.render(scene,camera);
   // 오버레이: 라벨
