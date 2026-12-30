@@ -28,6 +28,12 @@ const STAGE_THEMES=[
   ['바뀌는 바람','한 번 칠 때마다 바람이 바뀔 수 있어요. 매번 다시 확인!'],
   ['두 번째 관문','센 바람 속에서 보기 이내로 끝내요.'],
 ];
+// 스테이지별로 나오는 조각 종류(스테이지 주제에 맞춤), 챕터마다 한 줄
+const STAGE_PARTS=[
+  ['iron','iron','wood','putter','wedge','wood','iron','wedge','iron','wood'],
+  ['iron','wood','iron','wedge','wood','wood','putter','iron','wedge','iron'],
+  ['wood','iron','wedge','putter','wood','iron','wedge','iron','wood','putter'],
+];
 function stageDef(n){
   const ch=Math.ceil(n/10),i=(n-1)%10;
   const P1=[3,3,4,3,4,3,4,3,4,4],P2=[4,4,4,3,5,4,3,4,5,5];
@@ -36,16 +42,16 @@ function stageDef(n){
   const wmin=ch===1?0:ch===2?2+i*.2:4+i*.25, wmax=ch===1?(i<8?.4+i*.25:2.5+(i-8)*.5):ch===2?4.5+i*.25:6.5+i*.3;
   const th=ch<3?STAGE_THEMES[(ch-1)*10+i]:[`라운드 ${i+1}`,`${holes}홀 연속 라운드. 홀마다 바람과 코스가 달라요.`];
   return{n,ch,i,holes,pars,wmin,wmax,water:ch===1?(i===7||i===9?1:i<5?0:.3):ch===2?(i===7?1:.5):.7,
-    allow:ch<3?1:holes,base:20+n*10,title:th[0],tip:th[1],seed:(n*7919+13)>>>0};
+    allow:ch<3?1:holes,base:20+n*10,part:STAGE_PARTS[(ch-1)%3][i],title:th[0],tip:th[1],seed:(n*7919+13)>>>0};
 }
 const STAGE_COUNT=30;
 const SAVE_KEY='todayGolf.v1';
-let SAVE={coins:0,stars:{}};
+let SAVE={coins:0,stars:{},lv:{},parts:{},best:{},dailyDone:0};
 try{const v=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(v&&typeof v==='object')SAVE=Object.assign(SAVE,v)}catch(e){}
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}
 function stageUnlocked(n){return n===1||(SAVE.stars[n-1]||0)>0}
 function genCourse(idx){
-  const ST=G.stage;
+  const ST=G.stage||(G.training&&G.training.course);
   rnd=mulberry32(ST?((ST.seed+idx*104729)>>>0):(((Date.now()&0xffffff)^(idx*2654435761))>>>0));
   const par=ST?ST.pars[idx]:idx===0&&G.setup.holes===1?[3,4,5][Math.floor(rnd()*3)]:PAR_PATTERN[(idx+G.parShift)%PAR_PATTERN.length];
   const L=Math.round(par===3?R(125,180):par===4?R(300,385):R(445,505));

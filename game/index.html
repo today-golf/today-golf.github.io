@@ -26,6 +26,10 @@
   --deep:#173d29;      /* 제목 글자(진한 초록) */
   --overlay:#0d2016e8; /* 토스트·배너 바탕 */
 
+  /* 클럽 조각 종류 · 등급 배지 */
+  --part-wood:#96521f; --part-iron:#50677a; --part-wedge:#2a7486; --part-putter:#75508f;
+  --grade-0:#647d6f; --grade-1:#2d6bb5; --grade-2:#a86800;
+
   /* 글꼴 */
   --font-title:'Black Han Sans';                 /* 제목·숫자·버튼 */
   --font-body:'Noto Sans KR',system-ui,sans-serif; /* 본문 */
@@ -215,6 +219,44 @@ td.l,th.l{text-align:left;padding-left:8px}
 .legal{text-align:center;margin-top:12px;font-size:11.5px;color:#8a978d}
 .legal a{color:#6b7a70}
 .topbtn{position:absolute;right:8px;top:8px;width:30px;height:30px;border-radius:10px;background:#0d2016cc;color:#fff;font-weight:900;font-size:14px;z-index:5;border:1px solid #ffffff22}
+/* 클럽 성장 · 클럽 훈련 화면 */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.part{display:inline-block;font-family:var(--font-body);font-size:12px;font-weight:700;color:#fff;border-radius:8px;padding:3px 7px;white-space:nowrap;vertical-align:middle}
+.part.wood{background:var(--part-wood)}.part.iron{background:var(--part-iron)}.part.wedge{background:var(--part-wedge)}.part.putter{background:var(--part-putter)}
+.siinfo .part{margin-top:4px}
+.partbar{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}
+.partbar .part{text-align:center;font-size:11px;padding:5px 2px}
+.club i.g0,.cid i.g0{background:var(--grade-0)}.club i.g1,.cid i.g1{background:var(--grade-1)}.club i.g2,.cid i.g2{background:var(--grade-2)}
+.crow{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:9px 10px;margin:7px 0}
+.cid{width:46px;text-align:center;flex:none}
+.cid b{display:block;font-family:var(--font-title);font-size:21px;line-height:1.1}
+.cid i{font-style:normal;font-size:10px;font-weight:700;color:#fff;border-radius:6px;padding:1px 5px}
+.cinfo{flex:1;min-width:0}
+.cinfo b{font-size:13px}.cinfo em{font-style:normal;color:var(--green)}
+.cinfo small{font-size:11px;color:var(--muted);white-space:nowrap}
+.lvbar{display:flex;gap:2px;margin:4px 0 2px}
+.lvbar span{flex:1;height:6px;border-radius:2px;background:var(--line)}
+.lvbar span.on{background:var(--green)}
+.lvbar span.gate{margin-right:4px}
+.up{flex:none;width:92px;min-height:44px;border-radius:12px;background:var(--btn-main-bottom);color:#fff;font-weight:700;font-size:13px;line-height:1.25;padding:4px}
+.up small{display:block;font-size:10.5px;font-weight:500}
+.up.grade{background:var(--grade-2)}
+.up.go{background:var(--card);border:2px solid var(--green);color:var(--deep)}
+.up:disabled{background:#e4deca;color:var(--muted)}
+.tcard{display:block;width:100%;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:14px;padding:11px 13px;margin:8px 0;color:var(--ink)}
+.tcard.today{border-color:var(--gold)}
+.tcard .tt,.tcard .tb{display:flex;align-items:center;justify-content:space-between}
+.tcard .tt b{font-size:16px;color:var(--deep)}
+.tcard .tt i{font-style:normal;font-size:11px;font-weight:700;background:var(--gold);color:var(--btn-stop-ink);border-radius:8px;padding:2px 7px}
+.tcard>small{display:block;color:var(--muted);font-size:12.5px;margin:3px 0 8px}
+.tcard em{font-style:normal;font-size:12px;color:var(--muted)}
+.trscore{text-align:center;font-family:var(--font-title);font-size:52px;color:var(--deep);line-height:1.1;margin:10px 0}
+.trscore small{font-family:var(--font-body);font-size:14px;color:var(--muted);margin-left:6px}
+.trshots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.trshots div{background:var(--card);border-radius:12px;text-align:center;padding:7px 0;border:2px solid var(--line)}
+.trshots small{display:block;font-size:11px;color:var(--muted)}
+.trshots b{font-family:var(--font-title);font-size:22px}
+.trshots .p3{border-color:var(--gold)}.trshots .p0 b{color:var(--muted)}
 </style>
 </head>
 <body>
@@ -262,7 +304,7 @@ td.l,th.l{text-align:left;padding-left:8px}
     <div class="coinbar"><span class="coin">🪙</span><b id="coinTxt">0</b><small>골드</small><span class="prog" id="progTxt"></span></div>
     <button class="big" id="soloBtn">혼자하기 <small>스테이지</small></button>
     <button class="big alt" id="multiBtn">같이하기</button>
-    <button class="ghost" id="clubBtn">클럽 성장 <small style="color:#8a978d">· 준비 중</small></button>
+    <div class="duo"><button class="ghost" id="clubBtn">클럽 성장</button><button class="ghost" id="trainBtn">클럽 훈련</button></div>
     <button class="ghost" id="bookBtn">클럽 도감 · 게임 방법</button>
     <div class="legal"><a href="#" data-page="privacy.html">개인정보처리방침</a> · <a href="#" data-page="terms.html">이용약관</a></div>
   </div></div>
@@ -296,6 +338,33 @@ td.l,th.l{text-align:left;padding-left:8px}
     <button class="ghost" id="srList">스테이지 목록</button>
   </div></div>
 
+  <!-- 클럽 성장 -->
+  <div class="modal" id="growth"><div class="sheet">
+    <div class="sheethead"><button class="back" data-go="home">‹</button><div class="title" style="font-size:26px">클럽 성장</div><span class="coinmini">🪙 <b id="coinTxt3">0</b></span></div>
+    <div class="partbar" id="partBar"></div>
+    <div class="hint" id="clubMsg">레벨이 오르면 퍼펙트존이 넓어져요. 비거리는 그대로예요.</div>
+    <div id="clubList"></div>
+    <div class="hint">정규(Lv5): 흔들림 -10%, 바람 영향 -5% · 프로(Lv8): 흔들림 -20%, 바람 영향 -10%</div>
+  </div></div>
+
+  <!-- 클럽 훈련 -->
+  <div class="modal" id="train"><div class="sheet">
+    <div class="sheethead"><button class="back" data-go="home">‹</button><div class="title" style="font-size:26px">클럽 훈련</div><span></span></div>
+    <div class="chdesc">5번만 치는 짧은 훈련이에요. 거리, 라이, 바람이 매번 새로 나와요.</div>
+    <div id="trainList"></div>
+  </div></div>
+
+  <!-- 클럽 훈련 결과 -->
+  <div class="modal" id="trainRes"><div class="sheet">
+    <div class="title" style="font-size:28px" id="trTitle">훈련 결과</div>
+    <div class="trscore" id="trScore"></div>
+    <div class="trshots" id="trShots"></div>
+    <div class="srcoin" id="trReward"></div>
+    <button class="big" id="trRetry">한 번 더</button>
+    <button class="ghost" id="trClubs">클럽 성장하러 가기</button>
+    <button class="ghost" id="trList">훈련 목록</button>
+  </div></div>
+
   <!-- 같이하기 (방 만들기) -->
   <div class="modal" id="setup"><div class="sheet">
     <div class="sheethead"><button class="back" data-go="home">‹</button><div class="title" style="font-size:26px">같이하기</div><span></span></div>
@@ -306,6 +375,10 @@ td.l,th.l{text-align:left;padding-left:8px}
     </div>
     <div class="field"><label>홀 수</label>
       <div class="seg" id="segHoles"><button data-v="1">1홀</button><button data-v="3" class="on">3홀</button><button data-v="9">9홀</button><button data-v="18">18홀</button></div>
+    </div>
+    <div class="field"><label>클럽</label>
+      <div class="seg" id="segClub"><button data-v="same" class="on">모두 같은 클럽</button><button data-v="own">내 클럽으로</button></div>
+      <div class="hint">모두 같은 클럽: 전원 Lv5로 실력만 겨뤄요. 내 클럽으로: 이 폰에서 키운 클럽으로 쳐요.</div>
     </div>
     <button class="big" id="startBtn">방 만들고 시작</button>
   </div></div>
@@ -488,6 +561,12 @@ const STAGE_THEMES=[
   ['바뀌는 바람','한 번 칠 때마다 바람이 바뀔 수 있어요. 매번 다시 확인!'],
   ['두 번째 관문','센 바람 속에서 보기 이내로 끝내요.'],
 ];
+// 스테이지별로 나오는 조각 종류(스테이지 주제에 맞춤), 챕터마다 한 줄
+const STAGE_PARTS=[
+  ['iron','iron','wood','putter','wedge','wood','iron','wedge','iron','wood'],
+  ['iron','wood','iron','wedge','wood','wood','putter','iron','wedge','iron'],
+  ['wood','iron','wedge','putter','wood','iron','wedge','iron','wood','putter'],
+];
 function stageDef(n){
   const ch=Math.ceil(n/10),i=(n-1)%10;
   const P1=[3,3,4,3,4,3,4,3,4,4],P2=[4,4,4,3,5,4,3,4,5,5];
@@ -496,16 +575,16 @@ function stageDef(n){
   const wmin=ch===1?0:ch===2?2+i*.2:4+i*.25, wmax=ch===1?(i<8?.4+i*.25:2.5+(i-8)*.5):ch===2?4.5+i*.25:6.5+i*.3;
   const th=ch<3?STAGE_THEMES[(ch-1)*10+i]:[`라운드 ${i+1}`,`${holes}홀 연속 라운드. 홀마다 바람과 코스가 달라요.`];
   return{n,ch,i,holes,pars,wmin,wmax,water:ch===1?(i===7||i===9?1:i<5?0:.3):ch===2?(i===7?1:.5):.7,
-    allow:ch<3?1:holes,base:20+n*10,title:th[0],tip:th[1],seed:(n*7919+13)>>>0};
+    allow:ch<3?1:holes,base:20+n*10,part:STAGE_PARTS[(ch-1)%3][i],title:th[0],tip:th[1],seed:(n*7919+13)>>>0};
 }
 const STAGE_COUNT=30;
 const SAVE_KEY='todayGolf.v1';
-let SAVE={coins:0,stars:{}};
+let SAVE={coins:0,stars:{},lv:{},parts:{},best:{},dailyDone:0};
 try{const v=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(v&&typeof v==='object')SAVE=Object.assign(SAVE,v)}catch(e){}
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}
 function stageUnlocked(n){return n===1||(SAVE.stars[n-1]||0)>0}
 function genCourse(idx){
-  const ST=G.stage;
+  const ST=G.stage||(G.training&&G.training.course);
   rnd=mulberry32(ST?((ST.seed+idx*104729)>>>0):(((Date.now()&0xffffff)^(idx*2654435761))>>>0));
   const par=ST?ST.pars[idx]:idx===0&&G.setup.holes===1?[3,4,5][Math.floor(rnd()*3)]:PAR_PATTERN[(idx+G.parShift)%PAR_PATTERN.length];
   const L=Math.round(par===3?R(125,180):par===4?R(300,385):R(445,505));
@@ -566,7 +645,7 @@ function surface(p){
 
 /* ================== 상태 ================== */
 const G={
-  setup:{mode:'solo',count:2,names:['나'],holes:3,lv:1},
+  setup:{mode:'solo',count:2,names:['나'],holes:3,ownClub:false},
   parShift:0,hi:0,course:null,players:[],honor:[],order:[],oi:0,
   wind:{dir:0,spd:0},phase:'idle',aim:0,aimTouched:false,club:3,imp:{h:0,v:0},
   gauge:{v:0,d:1,zc:.5,zw:.1,need:.5},shot:null,anim:null,
@@ -602,7 +681,7 @@ function calcNeed(p,c){
   const m=lieMods(c,p.lie),im=impMods(c);
   return d/(c.max*m.dist*im.carry*(1+c.roll*im.roll));
 }
-function zoneWidth(){return .10+.025*(G.setup.lv-1)}
+function zoneWidth(){return zoneOf(clubLv(CLUBS[G.club]))}
 function windVec(){return{x:Math.sin(G.wind.dir)*G.wind.spd,y:-Math.cos(G.wind.dir)*G.wind.spd}}
 function windRel(a){const W=windVec(),D=dirVec(a),P=perpVec(a);return{along:W.x*D.x+W.y*D.y,cross:W.x*P.x+W.y*P.y}}
 
@@ -633,7 +712,7 @@ function simRoll(start,vel){
 function computeShot(p,c,g,crit){
   const need=G.gauge.need,m=lieMods(c,p.lie),im=impMods(c);
   const power=crit?Math.min(need,1.1):clamp(g+gauss()*.012,.01,1);
-  const errDeg=crit?0:gauss()*c.disp*m.disp*(1+2.5*Math.abs(g-G.gauge.zc));
+  const errDeg=crit?0:gauss()*c.disp*clubGrade(c).disp*m.disp*(1+2.5*Math.abs(g-G.gauge.zc));
   const a=G.aim+errDeg*Math.PI/180;
   const D=dirVec(a),P=perpVec(a),start={x:p.pos.x,y:p.pos.y};
   const shot={club:c,crit,power,start,a,errDeg};
@@ -642,7 +721,7 @@ function computeShot(p,c,g,crit){
     shot.flight=null;shot.roll=simRoll(start,{x:D.x*v0,y:D.y*v0});shot.carry=0;
   }else{
     const {along,cross}=windRel(a);
-    const sens=c.wind*im.wind;
+    const sens=c.wind*clubGrade(c).wind*im.wind;
     let carry=c.max*m.dist*im.carry*power;
     carry*=along>=0?1+along*.011*sens:1+along*.02*sens;
     const T=1.6+carry/45;
@@ -675,13 +754,101 @@ function predict(p,c){
   const rollDist=carry*c.roll*im.roll*landFactor(ls);
   const rd={x:D.x*carry+P.x*curve*2,y:D.y*carry+P.y*curve*2},rl=Math.hypot(rd.x,rd.y)||1;
   const rend={x:land.x+rd.x/rl*rollDist,y:land.y+rd.y/rl*rollDist};
-  const spread=Math.max(2,carry*Math.tan(c.disp*m.disp*Math.PI/180)*1.4);
+  const spread=Math.max(2,carry*Math.tan(c.disp*clubGrade(c).disp*m.disp*Math.PI/180)*1.4);
   return{path,land,rend,carry,rollDist,spread,apex:c.apex*im.apex*Math.min(1,.4+power*.6)};
 }
 
+/* ================== 클럽 성장 · 클럽 훈련 ==================
+   숫자 조절은 이 파일 위쪽 표만 바꾸면 돼요.
+   레벨업 = 골드, 등급업(Lv4→5, Lv7→8) = 골드 + 조각. 비거리는 올리지 않아요(클럽별 거리를 익히는 게임이라서). */
+const MAX_LV=10,MULTI_LV=5;                                  // 같이하기 기본: 모두 Lv5
+const LV_COST=[80,120,180,260,380,520,700,920,1200];         // Lv1→2 … Lv9→10 골드
+const GRADES=[
+  {name:'연습용',from:1,disp:1,wind:1,parts:0},
+  {name:'정규',from:5,disp:.9,wind:.95,parts:10},            // 좌우 흔들림 -10%, 바람 -5%
+  {name:'프로',from:8,disp:.8,wind:.9,parts:30},
+];
+const PARTS={wood:'우드',iron:'아이언',wedge:'웨지',putter:'퍼터'};
+const PART_OF={'1W':'wood','3W':'wood','5I':'iron','7I':'iron','9I':'iron','PW':'wedge','SW':'wedge','PT':'putter'};
+const DRILL_SHOTS=5,DRILL_GOLD=20;                           // 훈련 1번 = 5샷, 점수 1점당 골드
+const DRILLS={
+  wood:{name:'티샷 훈련',desc:'페어웨이에 멀리 보내기',goal:'페어웨이 2점, 드라이버 253m·3번 우드 225m 넘기면 3점, 러프 1점',wmax:6,par:5},
+  iron:{name:'아이언 훈련',desc:'100~165m에서 그린 노리기',goal:'핀까지 6m 3점 · 12m 2점 · 22m 1점',cut:[6,12,22],wmax:7,par:4},
+  wedge:{name:'어프로치 훈련',desc:'35~100m와 벙커에서 붙이기',goal:'핀까지 3m 3점 · 7m 2점 · 14m 1점',cut:[3,7,14],wmax:6,par:4},
+  putter:{name:'퍼팅 훈련',desc:'경사 읽고 넣기',goal:'홀인 3점 · 1m 2점 · 2m 1점',cut:[0,1,2],wmax:3,par:4},
+};
+const partTag=(t,n)=>`<span class="part ${t}">${PARTS[t]} 조각${n==null?'':` ${n}`}</span>`;
+
+const myLv=id=>clamp(SAVE.lv[id]||1,1,MAX_LV);
+const gradeOf=lv=>lv>=GRADES[2].from?2:lv>=GRADES[1].from?1:0;
+const zoneOf=lv=>.10+.012*(lv-1);
+/* 지금 경기에서 쓰는 레벨: 같이하기는 모두 같은 클럽이 기본 */
+function clubLv(c){return G.stage||G.training||G.setup.ownClub?myLv(c.id):MULTI_LV}
+const clubGrade=c=>GRADES[gradeOf(clubLv(c))];
+/* 다음 레벨 비용. parts가 0보다 크면 등급업 */
+function upCost(id){const lv=myLv(id);if(lv>=MAX_LV)return null;const g=GRADES.find(x=>x.from===lv+1);return{gold:LV_COST[lv-1],parts:g?g.parts:0,type:PART_OF[id]}}
+function upgradeClub(id){
+  const c=upCost(id);if(!c||SAVE.coins<c.gold||(SAVE.parts[c.type]||0)<c.parts)return false;
+  SAVE.coins-=c.gold;SAVE.parts[c.type]=(SAVE.parts[c.type]||0)-c.parts;SAVE.lv[id]=myLv(id)+1;saveGame();return true;
+}
+function addParts(t,n){SAVE.parts[t]=(SAVE.parts[t]||0)+n}
+
+/* 오늘의 훈련: 날마다 종류가 바뀌고, 그날 첫 번째는 보상 2배 */
+const dayNo=()=>{const d=new Date();return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/864e5)};
+const todayDrill=()=>Object.keys(DRILLS)[dayNo()%4];
+const todayBonus=t=>t===todayDrill()&&SAVE.dailyDone!==dayNo();
+
+function startTraining(type){
+  const D=DRILLS[type];
+  G.stage=null;
+  G.training={type,k:0,pts:[],course:{seed:Math.floor(Math.random()*2**31),pars:Array(DRILL_SHOTS).fill(D.par),water:type==='wood'?.5:.3,wmin:0,wmax:D.wmax}};
+  G.players=[{name:'나',color:PCOL[0],scores:[],strokes:0,pos:{x:0,y:0},lie:'tee',done:false}];
+  G.honor=[0];G.order=[0];G.oi=0;G.hi=0;G.parHist=[];G.started=true;
+  closeModals();$('#plist').classList.remove('on');
+  nextDrill();
+}
+/* 샷마다 거리·라이·바람을 새로 뽑아서 같은 상황이 반복되지 않게 */
+function drillSpot(T){
+  const C=G.course,near=(d,side)=>{let b=C.pts[0],e=1e9;for(const q of C.pts){const v=Math.abs(dist(q,C.pin)-d);if(v<e){e=v;b=q}}return{x:b.x+(Math.random()*2-1)*side,y:b.y}};
+  const pick=(make,ok)=>{let p;for(let i=0;i<80;i++){p=make();if(ok.includes(surface(p)))return p}return near(120,0)};
+  if(T.type==='wood')return T.k%2===0?{x:0,y:0}:pick(()=>near(R(230,300),C.fwHalf*.6),['fairway']);
+  if(T.type==='iron')return pick(()=>near(R(100,165),C.fwHalf*1.5),T.k===3?['rough']:['fairway']);
+  if(T.type==='wedge'){
+    if(T.k===2){const b=C.bunkers[0];return{x:b.x,y:b.y}}
+    return pick(()=>near(R(35,100),C.fwHalf*1.4),T.k===4?['rough']:['fairway']);
+  }
+  const far=[2.5,4,6,8,11][T.k];
+  return pick(()=>{const a=R(0,Math.PI*2),d=far*R(.8,1.2);return{x:C.pin.x+Math.cos(a)*d,y:C.pin.y+Math.sin(a)*d}},['green']);
+}
+function nextDrill(){
+  const T=G.training,p=G.players[0],D=DRILLS[T.type];
+  if(T.k>=DRILL_SHOTS){showTrainResult();return}
+  if(T.k===0||(T.type==='wood'&&T.k%2===0)){G.course=genCourse(T.type==='wood'?T.k:0);buildScene()}
+  p.pos=drillSpot(T);p.lie=surface(p.pos);p.strokes=0;p.done=false;G.shot=null;
+  rollWind();G.windFlash=1;
+  beginTurn(true);
+  banner(`${T.k+1} / ${DRILL_SHOTS}`,`${LIE[p.lie]} · 핀까지 ${fmtD(dist(p.pos,pin()))}${T.type==='putter'?'':` · 바람 ${G.wind.spd.toFixed(1)}m/s`}`,1300);
+}
+function drillScore(type,shot,d){
+  const r=shot.roll.res,D=DRILLS[type];
+  if(r==='water'||r==='ob')return 0;
+  if(r==='holed')return 3;
+  if(type==='wood'){const s=surface(shot.roll.end);if(s==='bunker')return 0;if(s==='rough')return 1;return dist(shot.start,shot.roll.end)>=shot.club.max*1.1?3:2}
+  return d<=D.cut[0]?3:d<=D.cut[1]?2:d<=D.cut[2]?1:0;
+}
+function finishDrill(){
+  const T=G.training,p=cur(),s=G.shot,d=dist(s.roll.end,pin()),r=s.roll.res,pt=drillScore(T.type,s,d);
+  T.pts.push(pt);
+  if(r==='holed'){p.pos={...pin()};burst(pin(),THEME.fx.hole[0],40);haptic('hole')}
+  else{p.pos={...s.roll.end};p.lie=surface(p.pos);if(!pt)haptic('bad')}
+  const where=r==='holed'?'홀인!':r==='water'?'물에 빠졌어요':r==='ob'?'OB':T.type==='wood'?`${LIE[p.lie]} · ${Math.round(dist(s.start,s.roll.end))}m`:`핀까지 ${fmtD(d)}`;
+  fxText(pt?`+${pt}점`:'0점',pt===3?'':pt?'alt':'bad',where);
+  updateHUD();
+  T.k++;setTimeout(()=>{if(G.training===T)nextDrill()},1700);
+}
 /* ================== 게임 흐름 ================== */
 function startGame(){
-  const S=G.setup;
+  const S=G.setup;G.training=null;
   if(G.stage)S.holes=G.stage.holes;
   const names=G.stage?['나']:S.names.slice(0,S.count).map((n,i)=>n.trim()||`플레이어${i+1}`);
   G.players=names.map((n,i)=>({name:n,color:PCOL[i],scores:[],strokes:0,pos:{x:0,y:0},lie:'tee',done:false}));
@@ -692,7 +859,7 @@ function startGame(){
   $('#plist').classList.toggle('on',G.players.length>1);
   startHole();
 }
-function rollWind(){const lo=G.stage?G.stage.wmin:0,hi=G.stage?G.stage.wmax:9;const s=lo+Math.pow(Math.random(),1.25)*(hi-lo);G.wind={dir:Math.random()*Math.PI*2,spd:Math.round(s*10)/10}}
+function rollWind(){const W=G.stage||(G.training&&G.training.course),lo=W?W.wmin:0,hi=W?W.wmax:9;const s=lo+Math.pow(Math.random(),1.25)*(hi-lo);G.wind={dir:Math.random()*Math.PI*2,spd:Math.round(s*10)/10}}
 function startHole(){
   G.course=genCourse(G.hi);G.parHist[G.hi]=G.course.par;
   G.players.forEach(p=>{p.strokes=0;p.pos={x:0,y:0};p.lie='tee';p.done=false;p.picked=false});
@@ -720,6 +887,8 @@ function beginTurn(first){
 }
 function autoClub(p){
   const d=dist(p.pos,pin());
+  if(G.training){const T=G.training.type,L=CLUBS.map((_,i)=>i).filter(i=>PART_OF[CLUBS[i].id]===T&&!(i===0&&p.lie!=='tee'));
+    return p.lie==='bunker'&&T==='wedge'?6:[...L].reverse().find(i=>reachOf(CLUBS[i],p.lie)>=d)??L[0]}
   if(p.lie==='green'||(p.lie==='fringe'&&d<14))return 7;
   const order=[6,5,4,3,2,1,0];
   for(const i of order){if(i===0&&p.lie!=='tee')continue;if(reachOf(CLUBS[i],p.lie)>=d)return i}
@@ -769,6 +938,7 @@ function stopSwing(){
 function finishShot(){
   const p=cur(),s=G.shot,res=s.roll.res,c=s.club;
   p.strokes++;
+  if(G.training)return finishDrill();
   const start=s.start;let msg='',hold=1300;
   const total=dist(start,s.roll.end);
   if(res==='holed'){
@@ -796,7 +966,7 @@ function finishShot(){
   if(!p.done&&p.strokes>=G.course.par*2){p.done=true;p.picked=true;msg=`${p.name} — 더블파(양파)로 홀 종료`;hold=1800}
   toast(msg,hold);
   updateHUD();
-  setTimeout(nextTurn,hold+150);
+  const P=G.players;setTimeout(()=>{if(G.players===P)nextTurn()},hold+150);
 }
 function nextTurn(){
   G.oi++;
@@ -821,6 +991,10 @@ function endHole(){
   setTimeout(()=>showCard(false),1100);
 }
 function showCard(peek){
+  if(G.training){const T=G.training,D=DRILLS[T.type];
+    $('#cardTitle').textContent=D.name;$('#cardTbl').innerHTML='';$('#cardHint').innerHTML=`점수 기준: ${D.goal}`;
+    $('#cardRes').innerHTML=T.pts.map((x,i)=>`<div class="res-line"><b>${i+1}번째 샷</b><span class="tag">${x}점</span></div>`).join('')||'<div class="res-line"><b>아직 친 샷이 없어요</b></div>';
+    $('#cardNext').style.display='none';$('#cardClose').style.display=$('#cardQuit').style.display='block';$('#card').classList.add('on');return}
   const last=G.hi>=G.setup.holes-1;
   const C=G.course;
   $('#cardTitle').textContent=peek?'스코어카드':(last?'최종 결과':`HOLE ${G.hi+1} 결과`);
@@ -861,12 +1035,12 @@ const fmtD=d=>d<10?d.toFixed(1)+'m':Math.round(d)+'m';
 function renderClubs(){
   const p=cur();
   $('#clubs').innerHTML=CLUBS.map((c,i)=>{
-    const dis=(i===0&&p.lie!=='tee');
-    return`<button class="club ${i===G.club?'sel':''} ${dis?'dis':''}" data-i="${i}"><b>${c.id}</b><small>${c.name.replace(' ','')}</small><em>${c.putter?'~30m':c.max+'m'}</em><i>Lv${G.setup.lv}</i></button>`}).join('');
+    const dis=(i===0&&p.lie!=='tee')||(G.training&&PART_OF[c.id]!==G.training.type),lv=clubLv(c);
+    return`<button class="club ${i===G.club?'sel':''} ${dis?'dis':''}" data-i="${i}"><b>${c.id}</b><small>${c.name.replace(' ','')}</small><em>${c.putter?'~30m':c.max+'m'}</em><i class="g${gradeOf(lv)}">Lv${lv}</i></button>`}).join('');
   const el=$('#clubs .sel'),bx=$('#clubs');if(el)bx.scrollTo({left:el.offsetLeft-bx.clientWidth/2+el.offsetWidth/2,behavior:'smooth'});
 }
 $('#clubs').addEventListener('click',e=>{
-  const b=e.target.closest('.club');if(!b||G.phase!=='aim')return;
+  const b=e.target.closest('.club');if(!b||(G.training&&b.classList.contains('dis'))||G.phase!=='aim')return;
   G.club=+b.dataset.i;
   if(!G.aimTouched)G.aim=defaultAim(cur(),CLUBS[G.club]);
   if(CLUBS[G.club].putter)G.imp={h:0,v:0};
@@ -877,6 +1051,7 @@ function updateHUD(){
   $('#hTxt').textContent=G.stage?`STAGE ${G.stage.n}${G.stage.holes>1?` · ${G.hi+1}/${G.stage.holes}`:''}`:`HOLE ${G.hi+1}/${G.setup.holes}`;
   $('#parTxt').textContent=`PAR ${C.par} · ${Math.round(dist(C.tee,C.pin))}m`;
   if(p){$('#whoDot').style.background=p.color;$('#whoTxt').textContent=p.name;$('#strokeTxt').textContent=`${p.strokes+1}번째 샷 · 현재 ${p.strokes}타`}
+  if(G.training){const T=G.training;$('#hTxt').textContent=`훈련 ${Math.min(T.k+1,DRILL_SHOTS)}/${DRILL_SHOTS}`;$('#parTxt').textContent=DRILLS[T.type].name;$('#whoTxt').textContent=`${T.pts.reduce((a,b)=>a+b,0)}점`;$('#strokeTxt').textContent=`최대 ${DRILL_SHOTS*3}점`}
   $('#wSpd').textContent=G.wind.spd.toFixed(1)+' m/s';
   if(G.players.length>1){
     $('#plist').innerHTML=G.players.map((q,i)=>{const tot=q.scores.reduce((a,b)=>a+b,0);const pt=G.parHist.slice(0,q.scores.length).reduce((a,b)=>a+b,0);
@@ -1696,14 +1871,15 @@ $('#names').addEventListener('input',e=>{if(e.target.dataset.i!=null)G.setup.nam
 seg('#segCount',v=>{G.setup.count=+v;renderNames()});
 seg('#segHoles',v=>G.setup.holes=+v);
 G.setup.names=['플레이어1','플레이어2','플레이어3','플레이어4'];
-$('#startBtn').addEventListener('click',()=>{G.parHist=[];G.stage=null;startGame()});
+$('#startBtn').addEventListener('click',()=>{G.parHist=[];G.stage=null;G.setup.holes=+$('#segHoles .on').dataset.v;startGame()});
+seg('#segClub',v=>G.setup.ownClub=v==='own');
 /* ── 화면 전환 ── */
-const MODALS=['home','stages','stageInfo','stageRes','setup','card','book'];
+const MODALS=['home','stages','stageInfo','stageRes','growth','train','trainRes','setup','card','book'];
 function closeModals(){MODALS.forEach(id=>$('#'+id).classList.remove('on'))}
 function showModal(id){closeModals();$('#'+id).classList.add('on')}
 function refreshCoins(){const c=SAVE.coins.toLocaleString();$('#coinTxt').textContent=c;$('#coinTxt2').textContent=c;
   const cleared=Object.values(SAVE.stars).filter(x=>x>0).length,stars=Object.values(SAVE.stars).reduce((a,b)=>a+b,0);$('#progTxt').textContent=`스테이지 ${cleared}/${STAGE_COUNT} · ★${stars}`}
-function goHome(){G.phase='idle';G.stage=null;refreshCoins();showModal('home')}
+function goHome(){G.phase='idle';G.stage=null;G.training=null;refreshCoins();showModal('home')}
 let curCh=1;
 function openStages(ch){
   if(!ch){ch=1;for(let n=1;n<=STAGE_COUNT;n++)if(stageUnlocked(n))ch=Math.ceil(n/10)}
@@ -1723,20 +1899,23 @@ function openStageInfo(n){
   $('#siTitle').textContent=`STAGE ${n}`;
   $('#siTheme').innerHTML=`<b>${esc(d.title)}</b>${esc(d.tip)}`;
   $('#siInfo').innerHTML=`<div>코스<b>${d.holes}홀 · PAR ${parT}</b></div><div>바람<b>${d.wmax<1?'거의 없음':`${d.wmin.toFixed(0)}~${d.wmax.toFixed(0)} m/s`}</b></div>
-    <div>클리어 조건<b>${parT+d.allow}타 이내 (${fmtPar(d.allow)})</b></div><div>보상<b>🪙 ${d.base}${st?'':' ×2 첫 클리어'}</b></div>
+    <div>클리어 조건<b>${parT+d.allow}타 이내 (${fmtPar(d.allow)})</b></div><div>보상<b>🪙 ${d.base}${st?'':' ×2 첫 클리어'}</b>${partTag(d.part,st?'1~3':'2~6')}</div>
     <div style="grid-column:1/-1">내 기록<b>${st?'★'.repeat(st)+'☆'.repeat(3-st):'아직 클리어 전'}</b></div>`;
   showModal('stageInfo');
 }
-$('#siStart').addEventListener('click',()=>{G.stage=stageDef(pickN);G.parHist=[];startGame()});
+// 이미 깬 스테이지는 다시 할 때마다 코스 모양이 새로 나와요(난이도 조건은 그대로)
+function stageForPlay(n){const d=stageDef(n);if(SAVE.stars[n])d.seed=Math.floor(Math.random()*2**31);return d}
+$('#siStart').addEventListener('click',()=>{G.stage=stageForPlay(pickN);G.parHist=[];startGame()});
 function showStageResult(){
   const d=G.stage,p=G.players[0],tot=p.scores.reduce((a,b)=>a+b,0),parT=d.pars.reduce((a,b)=>a+b,0),diff=tot-parT;
   const clear=diff<=d.allow,stars=clear?(diff<=-1?3:diff<=0?2:1):0,prev=SAVE.stars[d.n]||0,first=clear&&!prev;
   const coins=clear?Math.round(d.base*(1+.3*(stars-1))*(first?2:1)):0;
-  if(clear){SAVE.coins+=coins;SAVE.stars[d.n]=Math.max(prev,stars);saveGame()}
+  const parts=clear?stars*(first?2:1):0;
+  if(clear){SAVE.coins+=coins;addParts(d.part,parts);SAVE.stars[d.n]=Math.max(prev,stars);saveGame()}
   $('#srTitle').textContent=clear?(stars===3?'PERFECT!':'STAGE CLEAR!'):'아쉬워요!';
   $('#srStars').innerHTML=[1,2,3].map(k=>`<span class="${k<=stars?'on':''}" style="animation-delay:${k*.18}s">★</span>`).join('');
   $('#srLine').innerHTML=`${tot}타 (${fmtPar(diff)}) · 클리어 조건 ${parT+d.allow}타 이내${stars>prev&&prev?' · 별 기록 갱신!':''}`;
-  $('#srCoin').innerHTML=clear?`+${coins} 🪙<small>${first?'첫 클리어 보너스 ×2':'다시 하기 보상'} · 보유 ${SAVE.coins.toLocaleString()}</small>`:`<small>${parT+d.allow}타 이내로 끝내면 클리어예요. 다시 도전해요!</small>`;
+  $('#srCoin').innerHTML=clear?`+${coins} 🪙 ${partTag(d.part,'+'+parts)}<small>${first?'첫 클리어 보너스 ×2':'다시 하기 보상'} · 보유 ${SAVE.coins.toLocaleString()}</small>`:`<small>${parT+d.allow}타 이내로 끝내면 클리어예요. 다시 도전해요!</small>`;
   const pars=d.pars;let h='<tr><th class="l">홀</th>'+pars.map((_,i)=>`<th>${i+1}</th>`).join('')+'<th>합계</th></tr>';
   h+='<tr><td class="l" style="color:#6b7a70">PAR</td>'+pars.map(x=>`<td style="color:#6b7a70">${x}</td>`).join('')+`<td style="color:#6b7a70">${parT}</td></tr>`;
   h+='<tr><td class="l">나</td>'+pars.map((pr,i)=>{const s=p.scores[i];return`<td class="${s<pr?'sc-under':s>pr?'sc-over':''}">${s}</td>`}).join('')+`<td><b>${tot}</b></td></tr>`;
@@ -1745,11 +1924,57 @@ function showStageResult(){
   G.phase='idle';showModal('stageRes');
 }
 $('#srNext').addEventListener('click',()=>openStageInfo(G.stage.n+1));
-$('#srRetry').addEventListener('click',()=>{const n=G.stage.n;G.stage=stageDef(n);G.parHist=[];startGame()});
+$('#srRetry').addEventListener('click',()=>{const n=G.stage.n;G.stage=stageForPlay(n);G.parHist=[];startGame()});
 $('#srList').addEventListener('click',()=>openStages(G.stage?G.stage.ch:undefined));
 $('#soloBtn').addEventListener('click',()=>openStages());
 $('#multiBtn').addEventListener('click',()=>{renderNames();showModal('setup')});
-$('#clubBtn').addEventListener('click',()=>toast('클럽 성장은 다음 업데이트에서 열려요. 지금은 골드를 모아 두세요!',2200));
+$('#clubBtn').addEventListener('click',()=>openClubs());
+$('#trainBtn').addEventListener('click',()=>openTrain());
+/* ── 클럽 성장 ── */
+function openClubs(){
+  $('#coinTxt3').textContent=SAVE.coins.toLocaleString();
+  $('#partBar').innerHTML=Object.keys(PARTS).map(t=>partTag(t,SAVE.parts[t]||0)).join('');
+  $('#clubList').innerHTML=CLUBS.map(c=>{
+    const lv=myLv(c.id),g=gradeOf(lv),u=upCost(c.id),z=x=>(zoneOf(x)*100).toFixed(1);
+    let btn='<button class="up max" disabled>최고 레벨</button>';
+    if(u){const noG=SAVE.coins<u.gold,noP=(SAVE.parts[u.type]||0)<u.parts;
+      btn=noP?`<button class="up go" data-train="${u.type}">조각 모으기<small>${SAVE.parts[u.type]||0}/${u.parts}개</small></button>`
+        :`<button class="up ${u.parts?'grade':''}" data-id="${c.id}" ${noG?'disabled':''}>${u.parts?'등급업':'레벨업'}<small>🪙 ${u.gold}${u.parts?` · 조각 ${u.parts}`:''}</small></button>`}
+    return`<div class="crow g${g}"><div class="cid"><b>${c.id}</b><i class="g${g}">${GRADES[g].name}</i></div>
+      <div class="cinfo"><b>${c.name} <em>Lv${lv}</em></b><div class="lvbar">${Array.from({length:MAX_LV},(_,k)=>`<span class="${k<lv?'on':''} ${k===3||k===6?'gate':''}"></span>`).join('')}</div>
+      <small>퍼펙트존 ${z(lv)}%${u?` → ${z(lv+1)}%`:''}</small></div>${btn}</div>`}).join('');
+  showModal('growth');
+}
+$('#clubList').addEventListener('click',e=>{
+  const b=e.target.closest('.up');if(!b||b.disabled)return;
+  if(b.dataset.train)return openTrain();
+  const id=b.dataset.id,g0=gradeOf(myLv(id));
+  if(!upgradeClub(id))return;
+  const top=$('#growth .sheet').scrollTop,lv=myLv(id),g=gradeOf(lv);
+  haptic('crit');openClubs();$('#growth .sheet').scrollTop=top;
+  $('#clubMsg').textContent=g>g0?`${id} ${GRADES[g].name} 등급! 흔들림 -${g*10}%, 바람 영향 -${g*5}%`:`${id} Lv${lv}! 퍼펙트존이 넓어졌어요`;
+});
+/* ── 클럽 훈련 ── */
+function openTrain(){
+  G.phase='idle';G.training=null;
+  $('#trainList').innerHTML=Object.entries(DRILLS).map(([t,D])=>`<button class="tcard ${todayBonus(t)?'today':''}" data-t="${t}">
+    <span class="tt"><b>${D.name}</b>${todayBonus(t)?'<i>오늘의 훈련 ×2</i>':''}</span><small>${D.desc}</small>
+    <span class="tb">${partTag(t,SAVE.parts[t]||0)}<em>최고 ${SAVE.best[t]||0}/${DRILL_SHOTS*3}점</em></span></button>`).join('');
+  showModal('train');
+}
+$('#trainList').addEventListener('click',e=>{const b=e.target.closest('.tcard');if(b)startTraining(b.dataset.t)});
+function showTrainResult(){
+  const T=G.training,t=T.type,tot=T.pts.reduce((a,b)=>a+b,0),bonus=tot&&todayBonus(t)?2:1,parts=Math.ceil(tot/2)*bonus,gold=tot*DRILL_GOLD*bonus,rec=tot>(SAVE.best[t]||0);
+  SAVE.coins+=gold;addParts(t,parts);if(rec)SAVE.best[t]=tot;if(bonus>1)SAVE.dailyDone=dayNo();saveGame();
+  $('#trTitle').textContent=DRILLS[t].name;
+  $('#trScore').innerHTML=`${tot}<small>/ ${DRILL_SHOTS*3}점${rec?' · 최고 기록!':''}</small>`;
+  $('#trShots').innerHTML=T.pts.map((x,i)=>`<div class="p${x}"><small>${i+1}번</small><b>${x}</b></div>`).join('');
+  $('#trReward').innerHTML=tot?`+${gold} 🪙 ${partTag(t,'+'+parts)}${bonus>1?'<small>오늘의 훈련 보상 2배</small>':''}`:'<small>이번엔 점수가 없어요. 바람과 거리를 다시 보고 도전해요!</small>';
+  T.over=true;G.phase='idle';showModal('trainRes');
+}
+$('#trRetry').addEventListener('click',()=>startTraining(G.training.type));
+$('#trList').addEventListener('click',()=>openTrain());
+$('#trClubs').addEventListener('click',()=>{G.training=null;openClubs()});
 document.querySelectorAll('.sheethead .back').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go;if(g==='home')goHome();else if(g==='stages')openStages(curCh)}));
 $('#cardQuit').addEventListener('click',()=>{$('#card').classList.remove('on');goHome()});
 refreshCoins();
@@ -1761,7 +1986,8 @@ if(NATIVE&&NATIVE.App){let lastBack=0;NATIVE.App.addListener('backButton',()=>{
   if($('#book').classList.contains('on'))return $('#book').classList.remove('on');
   if($('#card').classList.contains('on')&&$('#cardClose').style.display!=='none')return $('#card').classList.remove('on');
   if($('#stageInfo').classList.contains('on'))return showModal('stages');
-  if($('#stages').classList.contains('on')||$('#setup').classList.contains('on'))return goHome();
+  if($('#stages').classList.contains('on')||['setup','growth','train'].some(id=>$('#'+id).classList.contains('on')))return goHome();
+  if($('#trainRes').classList.contains('on'))return openTrain();
   if($('#stageRes').classList.contains('on'))return openStages();
   if($('#home').classList.contains('on'))return NATIVE.App.exitApp();
   const now=Date.now();if(now-lastBack<1800)return goHome();

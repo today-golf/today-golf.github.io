@@ -1,6 +1,6 @@
 /* ================== 상태 ================== */
 const G={
-  setup:{mode:'solo',count:2,names:['나'],holes:3,lv:1},
+  setup:{mode:'solo',count:2,names:['나'],holes:3,ownClub:false},
   parShift:0,hi:0,course:null,players:[],honor:[],order:[],oi:0,
   wind:{dir:0,spd:0},phase:'idle',aim:0,aimTouched:false,club:3,imp:{h:0,v:0},
   gauge:{v:0,d:1,zc:.5,zw:.1,need:.5},shot:null,anim:null,
@@ -36,7 +36,7 @@ function calcNeed(p,c){
   const m=lieMods(c,p.lie),im=impMods(c);
   return d/(c.max*m.dist*im.carry*(1+c.roll*im.roll));
 }
-function zoneWidth(){return .10+.025*(G.setup.lv-1)}
+function zoneWidth(){return zoneOf(clubLv(CLUBS[G.club]))}
 function windVec(){return{x:Math.sin(G.wind.dir)*G.wind.spd,y:-Math.cos(G.wind.dir)*G.wind.spd}}
 function windRel(a){const W=windVec(),D=dirVec(a),P=perpVec(a);return{along:W.x*D.x+W.y*D.y,cross:W.x*P.x+W.y*P.y}}
 
@@ -67,7 +67,7 @@ function simRoll(start,vel){
 function computeShot(p,c,g,crit){
   const need=G.gauge.need,m=lieMods(c,p.lie),im=impMods(c);
   const power=crit?Math.min(need,1.1):clamp(g+gauss()*.012,.01,1);
-  const errDeg=crit?0:gauss()*c.disp*m.disp*(1+2.5*Math.abs(g-G.gauge.zc));
+  const errDeg=crit?0:gauss()*c.disp*clubGrade(c).disp*m.disp*(1+2.5*Math.abs(g-G.gauge.zc));
   const a=G.aim+errDeg*Math.PI/180;
   const D=dirVec(a),P=perpVec(a),start={x:p.pos.x,y:p.pos.y};
   const shot={club:c,crit,power,start,a,errDeg};
@@ -76,7 +76,7 @@ function computeShot(p,c,g,crit){
     shot.flight=null;shot.roll=simRoll(start,{x:D.x*v0,y:D.y*v0});shot.carry=0;
   }else{
     const {along,cross}=windRel(a);
-    const sens=c.wind*im.wind;
+    const sens=c.wind*clubGrade(c).wind*im.wind;
     let carry=c.max*m.dist*im.carry*power;
     carry*=along>=0?1+along*.011*sens:1+along*.02*sens;
     const T=1.6+carry/45;
@@ -109,7 +109,7 @@ function predict(p,c){
   const rollDist=carry*c.roll*im.roll*landFactor(ls);
   const rd={x:D.x*carry+P.x*curve*2,y:D.y*carry+P.y*curve*2},rl=Math.hypot(rd.x,rd.y)||1;
   const rend={x:land.x+rd.x/rl*rollDist,y:land.y+rd.y/rl*rollDist};
-  const spread=Math.max(2,carry*Math.tan(c.disp*m.disp*Math.PI/180)*1.4);
+  const spread=Math.max(2,carry*Math.tan(c.disp*clubGrade(c).disp*m.disp*Math.PI/180)*1.4);
   return{path,land,rend,carry,rollDist,spread,apex:c.apex*im.apex*Math.min(1,.4+power*.6)};
 }
 

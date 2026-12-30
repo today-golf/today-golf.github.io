@@ -1,6 +1,6 @@
 /* ================== 게임 흐름 ================== */
 function startGame(){
-  const S=G.setup;
+  const S=G.setup;G.training=null;
   if(G.stage)S.holes=G.stage.holes;
   const names=G.stage?['나']:S.names.slice(0,S.count).map((n,i)=>n.trim()||`플레이어${i+1}`);
   G.players=names.map((n,i)=>({name:n,color:PCOL[i],scores:[],strokes:0,pos:{x:0,y:0},lie:'tee',done:false}));
@@ -11,7 +11,7 @@ function startGame(){
   $('#plist').classList.toggle('on',G.players.length>1);
   startHole();
 }
-function rollWind(){const lo=G.stage?G.stage.wmin:0,hi=G.stage?G.stage.wmax:9;const s=lo+Math.pow(Math.random(),1.25)*(hi-lo);G.wind={dir:Math.random()*Math.PI*2,spd:Math.round(s*10)/10}}
+function rollWind(){const W=G.stage||(G.training&&G.training.course),lo=W?W.wmin:0,hi=W?W.wmax:9;const s=lo+Math.pow(Math.random(),1.25)*(hi-lo);G.wind={dir:Math.random()*Math.PI*2,spd:Math.round(s*10)/10}}
 function startHole(){
   G.course=genCourse(G.hi);G.parHist[G.hi]=G.course.par;
   G.players.forEach(p=>{p.strokes=0;p.pos={x:0,y:0};p.lie='tee';p.done=false;p.picked=false});
@@ -39,6 +39,8 @@ function beginTurn(first){
 }
 function autoClub(p){
   const d=dist(p.pos,pin());
+  if(G.training){const T=G.training.type,L=CLUBS.map((_,i)=>i).filter(i=>PART_OF[CLUBS[i].id]===T&&!(i===0&&p.lie!=='tee'));
+    return p.lie==='bunker'&&T==='wedge'?6:[...L].reverse().find(i=>reachOf(CLUBS[i],p.lie)>=d)??L[0]}
   if(p.lie==='green'||(p.lie==='fringe'&&d<14))return 7;
   const order=[6,5,4,3,2,1,0];
   for(const i of order){if(i===0&&p.lie!=='tee')continue;if(reachOf(CLUBS[i],p.lie)>=d)return i}
@@ -88,6 +90,7 @@ function stopSwing(){
 function finishShot(){
   const p=cur(),s=G.shot,res=s.roll.res,c=s.club;
   p.strokes++;
+  if(G.training)return finishDrill();
   const start=s.start;let msg='',hold=1300;
   const total=dist(start,s.roll.end);
   if(res==='holed'){
@@ -115,7 +118,7 @@ function finishShot(){
   if(!p.done&&p.strokes>=G.course.par*2){p.done=true;p.picked=true;msg=`${p.name} — 더블파(양파)로 홀 종료`;hold=1800}
   toast(msg,hold);
   updateHUD();
-  setTimeout(nextTurn,hold+150);
+  const P=G.players;setTimeout(()=>{if(G.players===P)nextTurn()},hold+150);
 }
 function nextTurn(){
   G.oi++;
@@ -140,6 +143,10 @@ function endHole(){
   setTimeout(()=>showCard(false),1100);
 }
 function showCard(peek){
+  if(G.training){const T=G.training,D=DRILLS[T.type];
+    $('#cardTitle').textContent=D.name;$('#cardTbl').innerHTML='';$('#cardHint').innerHTML=`점수 기준: ${D.goal}`;
+    $('#cardRes').innerHTML=T.pts.map((x,i)=>`<div class="res-line"><b>${i+1}번째 샷</b><span class="tag">${x}점</span></div>`).join('')||'<div class="res-line"><b>아직 친 샷이 없어요</b></div>';
+    $('#cardNext').style.display='none';$('#cardClose').style.display=$('#cardQuit').style.display='block';$('#card').classList.add('on');return}
   const last=G.hi>=G.setup.holes-1;
   const C=G.course;
   $('#cardTitle').textContent=peek?'스코어카드':(last?'최종 결과':`HOLE ${G.hi+1} 결과`);

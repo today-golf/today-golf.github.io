@@ -1,5 +1,5 @@
 // 디자인 확인용 스크린샷: node tools/shots.mjs [출력폴더] [--page=game|preview]
-//  - 처음 화면, 스테이지 목록·안내, 티샷 시점, 비행 중, 퍼팅 시점, 깃발 가까이, 지도, 클럽 도감을 찍는다
+//  - 처음 화면, 스테이지 목록·안내, 티샷 시점, 비행 중, 퍼팅 시점, 깃발 가까이, 지도, 클럽 도감, 클럽 성장·훈련을 찍는다
 //  - 같은 코스·바람·나무 배치로 찍어서(난수 고정) 바꾸기 전/후를 나란히 비교할 수 있다
 //  처음 한 번: cd tools && npm install && npx playwright install chromium
 //  크롬이 이미 있으면 CHROME_PATH=/경로/chrome 으로 써도 된다
@@ -56,6 +56,11 @@ await js(`(()=>{const c=G.course.pin;G.debugCam={p:V3(c.x+2.4,1.9,c.y+1.6),l:V3(
 await js(`(()=>{const t=G.course.trees[3];G.debugCam={p:V3(t.x+45,7,t.y+38),l:V3(t.x,9,t.y)}})()`); await page.waitForTimeout(800); await shot('08-trees');
 await js(`G.debugCam=null;toggleMap(true)`); await shot('09-map');
 await js(`toggleMap(false);$('#book').classList.add('on')`); await shot('10-book');
+
+await js(`$('#book').classList.remove('on');Object.assign(SAVE,{coins:2350,lv:{'1W':4,'3W':2,'7I':5,'PT':8},parts:{wood:4,iron:12,wedge:7,putter:21}});openClubs()`); await shot('11-clubs');
+await js(`openTrain()`); await shot('12-train');
+await js(`startTraining('wedge')`); await page.waitForTimeout(1800); await shot('13-drill');
+await js(`G.training.pts=[3,2,1,0,3];showTrainResult()`); await shot('14-train-result');
 
 await browser.close(); server.close();
 if (errors.length) { console.log('페이지 오류:'); errors.forEach((e) => console.log('  ' + e)); process.exitCode = 1; }

@@ -53,7 +53,7 @@
     <div class="coinbar"><span class="coin">🪙</span><b id="coinTxt">0</b><small>골드</small><span class="prog" id="progTxt"></span></div>
     <button class="big" id="soloBtn">혼자하기 <small>스테이지</small></button>
     <button class="big alt" id="multiBtn">같이하기</button>
-    <button class="ghost" id="clubBtn">클럽 성장 <small style="color:#8a978d">· 준비 중</small></button>
+    <div class="duo"><button class="ghost" id="clubBtn">클럽 성장</button><button class="ghost" id="trainBtn">클럽 훈련</button></div>
     <button class="ghost" id="bookBtn">클럽 도감 · 게임 방법</button>
     <div class="legal"><a href="#" data-page="privacy.html">개인정보처리방침</a> · <a href="#" data-page="terms.html">이용약관</a></div>
   </div></div>
@@ -87,6 +87,33 @@
     <button class="ghost" id="srList">스테이지 목록</button>
   </div></div>
 
+  <!-- 클럽 성장 -->
+  <div class="modal" id="growth"><div class="sheet">
+    <div class="sheethead"><button class="back" data-go="home">‹</button><div class="title" style="font-size:26px">클럽 성장</div><span class="coinmini">🪙 <b id="coinTxt3">0</b></span></div>
+    <div class="partbar" id="partBar"></div>
+    <div class="hint" id="clubMsg">레벨이 오르면 퍼펙트존이 넓어져요. 비거리는 그대로예요.</div>
+    <div id="clubList"></div>
+    <div class="hint">정규(Lv5): 흔들림 -10%, 바람 영향 -5% · 프로(Lv8): 흔들림 -20%, 바람 영향 -10%</div>
+  </div></div>
+
+  <!-- 클럽 훈련 -->
+  <div class="modal" id="train"><div class="sheet">
+    <div class="sheethead"><button class="back" data-go="home">‹</button><div class="title" style="font-size:26px">클럽 훈련</div><span></span></div>
+    <div class="chdesc">5번만 치는 짧은 훈련이에요. 거리, 라이, 바람이 매번 새로 나와요.</div>
+    <div id="trainList"></div>
+  </div></div>
+
+  <!-- 클럽 훈련 결과 -->
+  <div class="modal" id="trainRes"><div class="sheet">
+    <div class="title" style="font-size:28px" id="trTitle">훈련 결과</div>
+    <div class="trscore" id="trScore"></div>
+    <div class="trshots" id="trShots"></div>
+    <div class="srcoin" id="trReward"></div>
+    <button class="big" id="trRetry">한 번 더</button>
+    <button class="ghost" id="trClubs">클럽 성장하러 가기</button>
+    <button class="ghost" id="trList">훈련 목록</button>
+  </div></div>
+
   <!-- 같이하기 (방 만들기) -->
   <div class="modal" id="setup"><div class="sheet">
     <div class="sheethead"><button class="back" data-go="home">‹</button><div class="title" style="font-size:26px">같이하기</div><span></span></div>
@@ -97,6 +124,10 @@
     </div>
     <div class="field"><label>홀 수</label>
       <div class="seg" id="segHoles"><button data-v="1">1홀</button><button data-v="3" class="on">3홀</button><button data-v="9">9홀</button><button data-v="18">18홀</button></div>
+    </div>
+    <div class="field"><label>클럽</label>
+      <div class="seg" id="segClub"><button data-v="same" class="on">모두 같은 클럽</button><button data-v="own">내 클럽으로</button></div>
+      <div class="hint">모두 같은 클럽: 전원 Lv5로 실력만 겨뤄요. 내 클럽으로: 이 폰에서 키운 클럽으로 쳐요.</div>
     </div>
     <button class="big" id="startBtn">방 만들고 시작</button>
   </div></div>

@@ -2,12 +2,12 @@
 function renderClubs(){
   const p=cur();
   $('#clubs').innerHTML=CLUBS.map((c,i)=>{
-    const dis=(i===0&&p.lie!=='tee');
-    return`<button class="club ${i===G.club?'sel':''} ${dis?'dis':''}" data-i="${i}"><b>${c.id}</b><small>${c.name.replace(' ','')}</small><em>${c.putter?'~30m':c.max+'m'}</em><i>Lv${G.setup.lv}</i></button>`}).join('');
+    const dis=(i===0&&p.lie!=='tee')||(G.training&&PART_OF[c.id]!==G.training.type),lv=clubLv(c);
+    return`<button class="club ${i===G.club?'sel':''} ${dis?'dis':''}" data-i="${i}"><b>${c.id}</b><small>${c.name.replace(' ','')}</small><em>${c.putter?'~30m':c.max+'m'}</em><i class="g${gradeOf(lv)}">Lv${lv}</i></button>`}).join('');
   const el=$('#clubs .sel'),bx=$('#clubs');if(el)bx.scrollTo({left:el.offsetLeft-bx.clientWidth/2+el.offsetWidth/2,behavior:'smooth'});
 }
 $('#clubs').addEventListener('click',e=>{
-  const b=e.target.closest('.club');if(!b||G.phase!=='aim')return;
+  const b=e.target.closest('.club');if(!b||(G.training&&b.classList.contains('dis'))||G.phase!=='aim')return;
   G.club=+b.dataset.i;
   if(!G.aimTouched)G.aim=defaultAim(cur(),CLUBS[G.club]);
   if(CLUBS[G.club].putter)G.imp={h:0,v:0};
@@ -18,6 +18,7 @@ function updateHUD(){
   $('#hTxt').textContent=G.stage?`STAGE ${G.stage.n}${G.stage.holes>1?` · ${G.hi+1}/${G.stage.holes}`:''}`:`HOLE ${G.hi+1}/${G.setup.holes}`;
   $('#parTxt').textContent=`PAR ${C.par} · ${Math.round(dist(C.tee,C.pin))}m`;
   if(p){$('#whoDot').style.background=p.color;$('#whoTxt').textContent=p.name;$('#strokeTxt').textContent=`${p.strokes+1}번째 샷 · 현재 ${p.strokes}타`}
+  if(G.training){const T=G.training;$('#hTxt').textContent=`훈련 ${Math.min(T.k+1,DRILL_SHOTS)}/${DRILL_SHOTS}`;$('#parTxt').textContent=DRILLS[T.type].name;$('#whoTxt').textContent=`${T.pts.reduce((a,b)=>a+b,0)}점`;$('#strokeTxt').textContent=`최대 ${DRILL_SHOTS*3}점`}
   $('#wSpd').textContent=G.wind.spd.toFixed(1)+' m/s';
   if(G.players.length>1){
     $('#plist').innerHTML=G.players.map((q,i)=>{const tot=q.scores.reduce((a,b)=>a+b,0);const pt=G.parHist.slice(0,q.scores.length).reduce((a,b)=>a+b,0);

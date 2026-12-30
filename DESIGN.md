@@ -24,6 +24,9 @@
 | 플레이어 1~4 색 (공 테두리·셔츠·모자) | `src/theme.js` | `THEME.players` |
 | 골퍼 옷·피부·머리 색 | `src/theme.js` | `THEME.golfer` (null이면 모델 기본색) |
 | 골퍼 몸·옷 모양 | `blender/build_golfer.py` → `game/assets/golfer.glb` | README의 "골퍼 캐릭터 다시 만들기" |
+| 클럽 조각·등급 배지 색 | `src/styles/tokens.css` | `--part-*`, `--grade-*` |
+| 클럽 성장·훈련 화면 모양 | `src/styles/growth.css` | |
+| 레벨업 비용, 등급 효과, 훈련 점수·보상 | `src/js/25-growth.js` | 파일 위쪽 표 |
 | 클럽 색 | `src/theme.js` | `THEME.club` |
 | 클럽 모양 | `src/js/60-golfer.js` | `setClubMeshes` |
 | 카메라 위치(골퍼 뒤 시점, 퍼팅 시점) | `src/js/80-loop.js` | `aimView` |
@@ -37,6 +40,7 @@
 | `00-core.js` | 앱 연결(진동·브라우저), 클럽 데이터, 공통 함수 |
 | `10-course.js` | 코스 만들기, 스테이지 정의(`STAGE_THEMES`, `stageDef`), 저장 |
 | `20-physics.js` | 상태(`G`), 바람·클럽·타점 보정, 샷 계산 |
+| `25-growth.js` | 클럽 레벨·등급·조각, 클럽 훈련(문제 뽑기·채점) |
 | `30-flow.js` | 턴·홀·라운드 진행, 스코어카드 |
 | `40-ui.js` | 클럽 칩, HUD, 팁, 토스트, 바람 나침반, 타점 공 |
 | `50-scene.js` | 3D 장면·카메라, 위에서 본 코스 그림(`drawTop`: 3D 바닥 텍스처와 지도 공용) |
@@ -52,7 +56,7 @@
 ```bash
 python3 src/build.py                 # game/index.html, preview.html 다시 만들기
 cd tools && npm install && npx playwright install chromium   # 처음 한 번
-node tools/shots.mjs shots           # shots/ 에 화면 10장 저장 (처음·스테이지·티샷·비행·퍼팅·깃발·나무·지도·도감)
+node tools/shots.mjs shots           # shots/ 에 화면 14장 저장 (처음·스테이지·티샷·비행·퍼팅·깃발·나무·지도·도감·클럽 성장·훈련)
 ```
 
 `shots.mjs`는 난수를 고정해서 매번 같은 코스·나무로 찍어요. 바꾸기 전에 한 번 찍어 두고(`node tools/shots.mjs shots-before`) 바꾼 뒤 찍어서 비교하면 돼요.

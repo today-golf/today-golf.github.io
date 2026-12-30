@@ -17,6 +17,10 @@
   --deep:#173d29;      /* 제목 글자(진한 초록) */
   --overlay:#0d2016e8; /* 토스트·배너 바탕 */
 
+  /* 클럽 조각 종류 · 등급 배지 */
+  --part-wood:#96521f; --part-iron:#50677a; --part-wedge:#2a7486; --part-putter:#75508f;
+  --grade-0:#647d6f; --grade-1:#2d6bb5; --grade-2:#a86800;
+
   /* 글꼴 */
   --font-title:'Black Han Sans';                 /* 제목·숫자·버튼 */
   --font-body:'Noto Sans KR',system-ui,sans-serif; /* 본문 */
