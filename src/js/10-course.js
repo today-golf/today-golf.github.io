@@ -46,7 +46,7 @@ function stageDef(n){
 }
 const STAGE_COUNT=30;
 const SAVE_KEY='todayGolf.v1';
-let SAVE={coins:0,stars:{},lv:{},parts:{},best:{},dailyDone:0};
+let SAVE={coins:0,stars:{},lv:{},parts:{},best:{},dailyDone:0,paid:[]};
 try{const v=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(v&&typeof v==='object')SAVE=Object.assign(SAVE,v)}catch(e){}
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}
 function stageUnlocked(n){return n===1||(SAVE.stars[n-1]||0)>0}

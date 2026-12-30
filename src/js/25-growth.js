@@ -11,6 +11,7 @@ const GRADES=[
 const PARTS={wood:'우드',iron:'아이언',wedge:'웨지',putter:'퍼터'};
 const PART_OF={'1W':'wood','3W':'wood','5I':'iron','7I':'iron','9I':'iron','PW':'wedge','SW':'wedge','PT':'putter'};
 const DRILL_SHOTS=5,DRILL_GOLD=20;                           // 훈련 1번 = 5샷, 점수 1점당 골드
+const MULTI_GOLD=20,MULTI_WIN=1.5;                           // 온라인 같이하기: 끝까지 치면 홀당 골드, 1등(동점 포함) 배수
 const DRILLS={
   wood:{name:'티샷 훈련',desc:'페어웨이에 멀리 보내기',goal:'페어웨이 2점, 드라이버 253m·3번 우드 225m 넘기면 3점, 러프 1점',wmax:6,par:5},
   iron:{name:'아이언 훈련',desc:'100~165m에서 그린 노리기',goal:'핀까지 6m 3점 · 12m 2점 · 22m 1점',cut:[6,12,22],wmax:7,par:4},

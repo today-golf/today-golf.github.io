@@ -411,7 +411,7 @@ td.l,th.l{text-align:left;padding-left:8px}
     <div class="sub" id="lbInfo"></div>
     <button class="big alt" id="lbInvite" style="margin-top:0">친구 초대하기</button>
     <div id="lbList" style="margin-top:12px"></div>
-    <div class="hint">2~4명이 함께 쳐요. 한 번 칠 때 60초이고, 시간이 지나면 1타를 더하고 넘어가요.</div>
+    <div class="hint">2~4명이 함께 쳐요. 한 번 칠 때 60초이고, 시간이 지나면 1타를 더하고 넘어가요. 끝까지 치면 홀당 20골드, 1등은 1.5배!</div>
     <button class="big" id="lbStart">시작</button>
     <button class="ghost" id="lbLeave">방 나가기</button>
   </div></div>
@@ -629,7 +629,7 @@ function stageDef(n){
 }
 const STAGE_COUNT=30;
 const SAVE_KEY='todayGolf.v1';
-let SAVE={coins:0,stars:{},lv:{},parts:{},best:{},dailyDone:0};
+let SAVE={coins:0,stars:{},lv:{},parts:{},best:{},dailyDone:0,paid:[]};
 try{const v=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(v&&typeof v==='object')SAVE=Object.assign(SAVE,v)}catch(e){}
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}
 function stageUnlocked(n){return n===1||(SAVE.stars[n-1]||0)>0}
@@ -826,6 +826,7 @@ const GRADES=[
 const PARTS={wood:'우드',iron:'아이언',wedge:'웨지',putter:'퍼터'};
 const PART_OF={'1W':'wood','3W':'wood','5I':'iron','7I':'iron','9I':'iron','PW':'wedge','SW':'wedge','PT':'putter'};
 const DRILL_SHOTS=5,DRILL_GOLD=20;                           // 훈련 1번 = 5샷, 점수 1점당 골드
+const MULTI_GOLD=20,MULTI_WIN=1.5;                           // 온라인 같이하기: 끝까지 치면 홀당 골드, 1등(동점 포함) 배수
 const DRILLS={
   wood:{name:'티샷 훈련',desc:'페어웨이에 멀리 보내기',goal:'페어웨이 2점, 드라이버 253m·3번 우드 225m 넘기면 3점, 러프 1점',wmax:6,par:5},
   iron:{name:'아이언 훈련',desc:'100~165m에서 그린 노리기',goal:'핀까지 6m 3점 · 12m 2점 · 22m 1점',cut:[6,12,22],wmax:7,par:4},
@@ -1066,6 +1067,7 @@ function showCard(peek){
       res=rows.filter(r=>!r.p.left).map(r=>{const s=r.p.strokes,d=s-C.par;const nm=r.p.picked?'더블파':(s===1?'홀인원':scoreName(d));return`<div class="res-line"><span class="dot" style="background:${r.p.color}"></span><b>${esc(r.p.name)}</b><span style="color:#6b7a70;font-size:12px">${s}타</span><span class="tag">${nm}</span></div>`}).join('');
     }
   }
+  if(last&&!peek&&G.online&&NET.reward&&NET.reward.gold)res+=`<div class="srcoin">+${NET.reward.gold} 🪙<small>${NET.reward.holes}홀 완주${NET.reward.win?` · 1등 보너스 ×${MULTI_WIN}`:''}</small></div>`;
   $('#cardRes').innerHTML=res;
   const pars=G.parHist.slice(0,G.hi+1);
   let h='<tr><th class="l">홀</th>'+pars.map((_,i)=>`<th>${i+1}</th>`).join('')+'<th>합계</th></tr>';
@@ -1928,7 +1930,7 @@ function render(){
    서버(worker/)가 차례·바람·타수·제한 시간을 정하고, 샷 계산은 친 사람 화면이 해요.
    다른 사람 화면은 받은 샷을 그대로 보여 줘요. 받은 메시지는 순서대로(큐) 처리해서
    공이 날아가는 동안 온 상태는 공이 멈춘 뒤에 반영돼요. */
-const NET={ws:null,code:'',pid:'',s:null,q:[],busy:false,play:0,turn:-1,hole:'',note:0,tries:0,closing:false,endAt:0,retryT:0,pending:null,fresh:false};
+const NET={ws:null,code:'',pid:'',s:null,q:[],busy:false,play:0,turn:-1,hole:'',note:0,tries:0,closing:false,endAt:0,retryT:0,pending:null,fresh:false,reward:null};
 const ROOM_KEY='todayGolf.room',NAME_KEY='todayGolf.name';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-HJ-NP-Z]/g,'').slice(0,4);
@@ -2037,10 +2039,21 @@ function netApply(S){
     }else updateHUD();
   }else{
     G.phase='idle';NET.turn=-1;$('#gauge').classList.remove('on');updateHUD();
+    if(S.phase==='over')netReward(S);
     if(!prev||prev.phase!==S.phase||newHole||!$('#card').classList.contains('on'))showCard(false);
     netCardBtn();
   }
   netTimer();
+}
+/* 끝까지 친 사람 보상. 경기(코드+씨앗)마다 한 번만: 다시 연결하거나 앱을 다시 켜도 두 번 받지 않는다 */
+function netReward(S){
+  const key=`${S.code}/${S.seed}`,me=S.players[S.me];
+  if(!me||me.left||NET.reward&&NET.reward.key===key)return;
+  NET.reward={key,gold:0};if(SAVE.paid.includes(key))return;
+  const sum=p=>p.scores.reduce((a,b)=>a+b,0),holes=me.scores.length;if(!holes)return;
+  const win=S.players.every(p=>p.left||sum(p)>=sum(me)),gold=Math.round(holes*MULTI_GOLD*(win?MULTI_WIN:1));
+  SAVE.coins+=gold;SAVE.paid=[...SAVE.paid,key].slice(-20);saveGame();
+  Object.assign(NET.reward,{gold,win,holes});
 }
 /* 홀 결과 · 최종 결과의 버튼 */
 function netCardBtn(){

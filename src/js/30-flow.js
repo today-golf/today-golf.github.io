@@ -163,6 +163,7 @@ function showCard(peek){
       res=rows.filter(r=>!r.p.left).map(r=>{const s=r.p.strokes,d=s-C.par;const nm=r.p.picked?'더블파':(s===1?'홀인원':scoreName(d));return`<div class="res-line"><span class="dot" style="background:${r.p.color}"></span><b>${esc(r.p.name)}</b><span style="color:#6b7a70;font-size:12px">${s}타</span><span class="tag">${nm}</span></div>`}).join('');
     }
   }
+  if(last&&!peek&&G.online&&NET.reward&&NET.reward.gold)res+=`<div class="srcoin">+${NET.reward.gold} 🪙<small>${NET.reward.holes}홀 완주${NET.reward.win?` · 1등 보너스 ×${MULTI_WIN}`:''}</small></div>`;
   $('#cardRes').innerHTML=res;
   const pars=G.parHist.slice(0,G.hi+1);
   let h='<tr><th class="l">홀</th>'+pars.map((_,i)=>`<th>${i+1}</th>`).join('')+'<th>합계</th></tr>';

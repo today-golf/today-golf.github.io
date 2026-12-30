@@ -2,7 +2,7 @@
    서버(worker/)가 차례·바람·타수·제한 시간을 정하고, 샷 계산은 친 사람 화면이 해요.
    다른 사람 화면은 받은 샷을 그대로 보여 줘요. 받은 메시지는 순서대로(큐) 처리해서
    공이 날아가는 동안 온 상태는 공이 멈춘 뒤에 반영돼요. */
-const NET={ws:null,code:'',pid:'',s:null,q:[],busy:false,play:0,turn:-1,hole:'',note:0,tries:0,closing:false,endAt:0,retryT:0,pending:null,fresh:false};
+const NET={ws:null,code:'',pid:'',s:null,q:[],busy:false,play:0,turn:-1,hole:'',note:0,tries:0,closing:false,endAt:0,retryT:0,pending:null,fresh:false,reward:null};
 const ROOM_KEY='todayGolf.room',NAME_KEY='todayGolf.name';
 const store={get(k){try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null}},set(k,v){try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const cleanCode=v=>String(v||'').toUpperCase().replace(/[^A-HJ-NP-Z]/g,'').slice(0,4);
@@ -111,10 +111,21 @@ function netApply(S){
     }else updateHUD();
   }else{
     G.phase='idle';NET.turn=-1;$('#gauge').classList.remove('on');updateHUD();
+    if(S.phase==='over')netReward(S);
     if(!prev||prev.phase!==S.phase||newHole||!$('#card').classList.contains('on'))showCard(false);
     netCardBtn();
   }
   netTimer();
+}
+/* 끝까지 친 사람 보상. 경기(코드+씨앗)마다 한 번만: 다시 연결하거나 앱을 다시 켜도 두 번 받지 않는다 */
+function netReward(S){
+  const key=`${S.code}/${S.seed}`,me=S.players[S.me];
+  if(!me||me.left||NET.reward&&NET.reward.key===key)return;
+  NET.reward={key,gold:0};if(SAVE.paid.includes(key))return;
+  const sum=p=>p.scores.reduce((a,b)=>a+b,0),holes=me.scores.length;if(!holes)return;
+  const win=S.players.every(p=>p.left||sum(p)>=sum(me)),gold=Math.round(holes*MULTI_GOLD*(win?MULTI_WIN:1));
+  SAVE.coins+=gold;SAVE.paid=[...SAVE.paid,key].slice(-20);saveGame();
+  Object.assign(NET.reward,{gold,win,holes});
 }
 /* 홀 결과 · 최종 결과의 버튼 */
 function netCardBtn(){
