@@ -79,3 +79,11 @@ cp blender/golfer.glb game/assets/golfer.glb && python3 src/build.py
 | `ADMOB_IOS_REWARDED_ID` / `ADMOB_ANDROID_REWARDED_ID` | 보상형 |
 
 로컬: `cd worker && npm install && npx wrangler dev --port 8787` → `cd game && python3 -m http.server 8080` → `http://localhost:8080/?api=http://localhost:8787`
+
+## 온라인 같이하기
+
+- 방 하나 = Cloudflare Durable Object 하나(`GolfRoom`). 규칙은 `worker/src/match.ts`(순수 함수, 테스트 있음), 연결은 `worker/src/room.ts`, 게임 화면은 `src/js/85-online.js`.
+- 서버가 정하는 것: 코스 씨앗·파, 바람(한 바퀴마다 60% 유지, 40% 변경), 치는 순서, 타수, 제한 시간(60초, 끊긴 사람은 20초, 3번 연속이면 기권).
+- 샷 계산은 친 사람 화면이 하고 결과를 보내면 다른 화면이 그대로 보여 줘요. 그래서 `genCourse`는 어느 기기에서나 같은 결과가 나와야 해요(`sort(난수)` 같은 코드 금지).
+- 초대 링크: `https://today-golf.ohsangplay.com/?room=ABCD` → 안내 페이지의 "앱에서 열기"가 `todaygolf://room/ABCD`로 앱을 열어요.
+- 로컬에서 해 보기: `cd worker && npx wrangler dev`, `cd game && python3 -m http.server 8080` → 브라우저 창 두 개로 `http://localhost:8080/?api=http://localhost:8787`

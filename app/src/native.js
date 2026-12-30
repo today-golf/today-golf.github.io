@@ -6,6 +6,7 @@ import { Haptics, ImpactStyle, NotificationType } from '@capacitor/haptics';
 import { Browser } from '@capacitor/browser';
 import { App } from '@capacitor/app';
 import { StatusBar } from '@capacitor/status-bar';
+import { Share } from '@capacitor/share';
 
 /* global __ADS__ */
 const platform = Capacitor.getPlatform();
@@ -22,4 +23,5 @@ window.GolfNative = {
   Browser,
   App,
   StatusBar,
+  Share,
 };

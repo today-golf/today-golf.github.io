@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import worker, { isAllowedOrigin } from '../src/index';
+import worker, { isAllowedOrigin, type Env } from '../src/index';
 import { stripPathPrefix } from '../src/routing';
 
-const env = { ALLOWED_ORIGINS: 'https://today-golf.ohsangplay.com,http://localhost,capacitor://localhost' };
+const env = { ALLOWED_ORIGINS: 'https://today-golf.ohsangplay.com,http://localhost,capacitor://localhost' } as Env;
 
 describe('routing', () => {
   it('/golf 앞부분을 뗀다', () => {

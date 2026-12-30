@@ -51,7 +51,7 @@ try{const v=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(v&&typeof v===
 function saveGame(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(SAVE))}catch(e){}}
 function stageUnlocked(n){return n===1||(SAVE.stars[n-1]||0)>0}
 function genCourse(idx){
-  const ST=G.stage||(G.training&&G.training.course);
+  const ST=G.stage||(G.training&&G.training.course)||(G.online&&G.online.course);
   rnd=mulberry32(ST?((ST.seed+idx*104729)>>>0):(((Date.now()&0xffffff)^(idx*2654435761))>>>0));
   const par=ST?ST.pars[idx]:idx===0&&G.setup.holes===1?[3,4,5][Math.floor(rnd()*3)]:PAR_PATTERN[(idx+G.parShift)%PAR_PATTERN.length];
   const L=Math.round(par===3?R(125,180):par===4?R(300,385):R(445,505));
@@ -75,7 +75,9 @@ function genCourse(idx){
   const pin={x:gx+Math.cos(pa)*pr,y:-L+Math.sin(pa)*pr};
   const atLen=s=>{let i=1;while(i<100&&cum[i]<s)i++;const a=pts[i-1],b=pts[i];const d=dist(a,b);return{p:a,t:{x:(b.x-a.x)/d,y:(b.y-a.y)/d}}};
   const bunkers=[],waters=[];
-  const angs=[Math.PI/2+.75,Math.PI/2-.75,Math.PI,0,-Math.PI/2,Math.PI/2].sort(()=>rnd()-.5);
+  const angs=[Math.PI/2+.75,Math.PI/2-.75,Math.PI,0,-Math.PI/2,Math.PI/2];
+  // 섞기: sort(난수)는 기기(브라우저 엔진)마다 결과가 달라서, 온라인에서 코스가 같도록 직접 섞는다
+  for(let i=angs.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[angs[i],angs[j]]=[angs[j],angs[i]]}
   const nb=1+Math.floor(rnd()*3);
   for(let i=0;i<nb;i++){const a=angs[i],d=greenR+R(5,8);bunkers.push({x:gx+Math.cos(a)*d,y:-L+Math.sin(a)*d,rx:R(5.5,8.5),ry:R(3.5,5.5),rot:a+Math.PI/2})}
   if(par>3){

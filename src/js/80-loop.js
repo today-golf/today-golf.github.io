@@ -13,6 +13,9 @@ function update(dt){
     if(g.v>=1){g.v=1;g.d=-1}if(g.v<=0){g.v=0;g.d=1}
     $('#gMark').style.bottom=(g.v*100)+'%';
     G.swingAng=g.v*(put?.55:2.35);
+  }else if(G.phase==='windup'){ // 온라인: 다른 사람의 백스윙
+    G.swingT+=dt;const t=Math.min(1,G.swingT/.7);G.swingAng=(put?.4:2.1)*t*t*(3-2*t);
+    if(t>=1){G.phase='swing';G.swingT=0;G.swingFrom=G.swingAng;if(G.shot.crit){fxText('CRITICAL!','',G.players[G.order[0]].name);burst(G.shot.start,THEME.fx.crit,26)}}
   }else if(G.phase==='swing'){
     G.swingT+=dt;const T=put?.22:.16,t=Math.min(1,G.swingT/T);
     G.swingAng=G.swingFrom*(1-t*t);
@@ -39,7 +42,7 @@ function update(dt){
     const aimView=a=>{const D=dirVec(a),P=perpVec(a),b=p.pos;
       if(put&&(!G.shot||G.phase!=='flight')){tp=V3(b.x-D.x*3.8+P.x*.55,1.75,b.y-D.y*3.8+P.y*.55);const L=clamp(dist(b,pin())*.6,3,10);tl=V3(b.x+D.x*L,0,b.y+D.y*L)}
       else{const lo=.85-golfer.ballD*.55;tp=V3(b.x-D.x*5.6+P.x*lo,2.6,b.y-D.y*5.6+P.y*lo);tl=V3(b.x+D.x*38,3,b.y+D.y*38)}};
-    if(G.phase==='aim'||G.phase==='gauge'||G.phase==='swing'||G.phase==='idle'||!G.shot)aimView(G.aim);
+    if(G.phase==='aim'||G.phase==='gauge'||G.phase==='swing'||G.phase==='windup'||G.phase==='idle'||!G.shot)aimView(G.aim);
     else{
       const s=G.shot,D=dirVec(s.a),b=ballNow(),pt=s.club.putter;
       const inAir=G.anim&&G.anim.stage==='flight';
@@ -57,7 +60,7 @@ function update(dt){
   const hd=Math.atan2(camLook.x-camPos.x,-(camLook.z-camPos.z)),wr=windRel(hd);
   G.wsx=wr.cross;G.wsy=-wr.along*.45;
   G.streaks.forEach(st=>{st.x+=G.wsx*dt*16*st.l;st.y+=G.wsy*dt*16*st.l;if(st.x<-30)st.x=CW+20;if(st.x>CW+30)st.x=-20;if(st.y<-30)st.y=CH+20;if(st.y>CH+30)st.y=-20});
-  drawWind();
+  drawWind();netTick();
 }
 
 /* ================== 렌더 ================== */

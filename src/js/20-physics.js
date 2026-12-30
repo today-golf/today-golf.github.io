@@ -64,6 +64,9 @@ function simRoll(start,vel){
   pts.push({x,y});
   return{pts,res,end:{x,y}};
 }
+/* 날아가는 길 (온라인에서 다른 사람 샷을 보여 줄 때도 씀) */
+function flightPath(start,a,carry,drift,curve){const D=dirVec(a),P=perpVec(a);
+  return t=>({x:start.x+D.x*carry*t+P.x*(drift*(.4*t+.6*t*t)+curve*t*t),y:start.y+D.y*carry*t+P.y*(drift*(.4*t+.6*t*t)+curve*t*t)})}
 function computeShot(p,c,g,crit){
   const need=G.gauge.need,m=lieMods(c,p.lie),im=impMods(c);
   const power=crit?Math.min(need,1.1):clamp(g+gauss()*.012,.01,1);
@@ -81,7 +84,7 @@ function computeShot(p,c,g,crit){
     carry*=along>=0?1+along*.011*sens:1+along*.02*sens;
     const T=1.6+carry/45;
     const drift=cross*T*sens*.3, curve=im.curve*carry;
-    const f=t=>({x:start.x+D.x*carry*t+P.x*(drift*(.4*t+.6*t*t)+curve*t*t),y:start.y+D.y*carry*t+P.y*(drift*(.4*t+.6*t*t)+curve*t*t)});
+    const f=flightPath(start,a,carry,drift,curve);
     const land=f(1);
     const rd={x:D.x*carry+P.x*(drift*1.6+curve*2),y:D.y*carry+P.y*(drift*1.6+curve*2)},rl=Math.hypot(rd.x,rd.y)||1;
     const apex=c.apex*im.apex*Math.min(1,.4+power*.6);

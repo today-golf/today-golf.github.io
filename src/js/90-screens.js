@@ -8,12 +8,12 @@ G.setup.names=['플레이어1','플레이어2','플레이어3','플레이어4'];
 $('#startBtn').addEventListener('click',()=>{G.parHist=[];G.stage=null;G.setup.holes=+$('#segHoles .on').dataset.v;startGame()});
 seg('#segClub',v=>G.setup.ownClub=v==='own');
 /* ── 화면 전환 ── */
-const MODALS=['home','stages','stageInfo','stageRes','growth','train','trainRes','setup','card','book'];
+const MODALS=['home','stages','stageInfo','stageRes','growth','train','trainRes','online','lobby','setup','card','book'];
 function closeModals(){MODALS.forEach(id=>$('#'+id).classList.remove('on'))}
 function showModal(id){closeModals();$('#'+id).classList.add('on')}
 function refreshCoins(){const c=SAVE.coins.toLocaleString();$('#coinTxt').textContent=c;$('#coinTxt2').textContent=c;
   const cleared=Object.values(SAVE.stars).filter(x=>x>0).length,stars=Object.values(SAVE.stars).reduce((a,b)=>a+b,0);$('#progTxt').textContent=`스테이지 ${cleared}/${STAGE_COUNT} · ★${stars}`}
-function goHome(){G.phase='idle';G.stage=null;G.training=null;refreshCoins();showModal('home')}
+function goHome(){netLeave();G.phase='idle';G.stage=null;G.training=null;refreshCoins();showModal('home')}
 let curCh=1;
 function openStages(ch){
   if(!ch){ch=1;for(let n=1;n<=STAGE_COUNT;n++)if(stageUnlocked(n))ch=Math.ceil(n/10)}
@@ -61,7 +61,7 @@ $('#srNext').addEventListener('click',()=>openStageInfo(G.stage.n+1));
 $('#srRetry').addEventListener('click',()=>{const n=G.stage.n;G.stage=stageForPlay(n);G.parHist=[];startGame()});
 $('#srList').addEventListener('click',()=>openStages(G.stage?G.stage.ch:undefined));
 $('#soloBtn').addEventListener('click',()=>openStages());
-$('#multiBtn').addEventListener('click',()=>{renderNames();showModal('setup')});
+$('#multiBtn').addEventListener('click',()=>openOnline());
 $('#clubBtn').addEventListener('click',()=>openClubs());
 $('#trainBtn').addEventListener('click',()=>openTrain());
 /* ── 클럽 성장 ── */
@@ -109,7 +109,7 @@ function showTrainResult(){
 $('#trRetry').addEventListener('click',()=>startTraining(G.training.type));
 $('#trList').addEventListener('click',()=>openTrain());
 $('#trClubs').addEventListener('click',()=>{G.training=null;openClubs()});
-document.querySelectorAll('.sheethead .back').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go;if(g==='home')goHome();else if(g==='stages')openStages(curCh)}));
+document.querySelectorAll('.sheethead .back').forEach(b=>b.addEventListener('click',()=>{const g=b.dataset.go;if(g==='home')goHome();else if(g==='online')openOnline();else if(g==='stages')openStages(curCh)}));
 $('#cardQuit').addEventListener('click',()=>{$('#card').classList.remove('on');goHome()});
 refreshCoins();
 $('#bookBtn').addEventListener('click',()=>$('#book').classList.add('on'));
@@ -120,7 +120,9 @@ if(NATIVE&&NATIVE.App){let lastBack=0;NATIVE.App.addListener('backButton',()=>{
   if($('#book').classList.contains('on'))return $('#book').classList.remove('on');
   if($('#card').classList.contains('on')&&$('#cardClose').style.display!=='none')return $('#card').classList.remove('on');
   if($('#stageInfo').classList.contains('on'))return showModal('stages');
-  if($('#stages').classList.contains('on')||['setup','growth','train'].some(id=>$('#'+id).classList.contains('on')))return goHome();
+  if($('#stages').classList.contains('on')||['online','growth','train'].some(id=>$('#'+id).classList.contains('on')))return goHome();
+  if($('#setup').classList.contains('on'))return openOnline();
+  if($('#lobby').classList.contains('on')){netLeave();return openOnline()}
   if($('#trainRes').classList.contains('on'))return openTrain();
   if($('#stageRes').classList.contains('on'))return openStages();
   if($('#home').classList.contains('on'))return NATIVE.App.exitApp();
@@ -132,6 +134,7 @@ $('#menuBtn').addEventListener('click',()=>{if(G.course)showCard(true)});
 $('#cardClose').addEventListener('click',()=>$('#card').classList.remove('on'));
 $('#cardNext').addEventListener('click',()=>{
   $('#card').classList.remove('on');
+  if(G.online){$('#card').classList.add('on');netCardNext();return}
   if(G.hi>=G.setup.holes-1){goHome();return}
   G.hi++;startHole();
 });

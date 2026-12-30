@@ -23,7 +23,7 @@ const myLv=id=>clamp(SAVE.lv[id]||1,1,MAX_LV);
 const gradeOf=lv=>lv>=GRADES[2].from?2:lv>=GRADES[1].from?1:0;
 const zoneOf=lv=>.10+.012*(lv-1);
 /* 지금 경기에서 쓰는 레벨: 같이하기는 모두 같은 클럽이 기본 */
-function clubLv(c){return G.stage||G.training||G.setup.ownClub?myLv(c.id):MULTI_LV}
+function clubLv(c){return G.stage||G.training||(G.online||G.setup).ownClub?myLv(c.id):MULTI_LV}
 const clubGrade=c=>GRADES[gradeOf(clubLv(c))];
 /* 다음 레벨 비용. parts가 0보다 크면 등급업 */
 function upCost(id){const lv=myLv(id);if(lv>=MAX_LV)return null;const g=GRADES.find(x=>x.from===lv+1);return{gold:LV_COST[lv-1],parts:g?g.parts:0,type:PART_OF[id]}}
@@ -40,7 +40,7 @@ const todayBonus=t=>t===todayDrill()&&SAVE.dailyDone!==dayNo();
 
 function startTraining(type){
   const D=DRILLS[type];
-  G.stage=null;
+  G.stage=null;G.online=null;
   G.training={type,k:0,pts:[],course:{seed:Math.floor(Math.random()*2**31),pars:Array(DRILL_SHOTS).fill(D.par),water:type==='wood'?.5:.3,wmin:0,wmax:D.wmax}};
   G.players=[{name:'나',color:PCOL[0],scores:[],strokes:0,pos:{x:0,y:0},lie:'tee',done:false}];
   G.honor=[0];G.order=[0];G.oi=0;G.hi=0;G.parHist=[];G.started=true;

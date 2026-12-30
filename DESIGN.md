@@ -26,6 +26,7 @@
 | 골퍼 몸·옷 모양 | `blender/build_golfer.py` → `game/assets/golfer.glb` | README의 "골퍼 캐릭터 다시 만들기" |
 | 클럽 조각·등급 배지 색 | `src/styles/tokens.css` | `--part-*`, `--grade-*` |
 | 클럽 성장·훈련 화면 모양 | `src/styles/growth.css` | |
+| 온라인 방 만들기·대기실·제한 시간 모양 | `src/styles/online.css`(모양), `src/index.html`(문구) | |
 | 레벨업 비용, 등급 효과, 훈련 점수·보상 | `src/js/25-growth.js` | 파일 위쪽 표 |
 | 클럽 색 | `src/theme.js` | `THEME.club` |
 | 클럽 모양 | `src/js/60-golfer.js` | `setClubMeshes` |
@@ -49,6 +50,7 @@
 | `60-golfer.js` | 골퍼(기본 모델 + Blender 모델), 스윙 자세, 클럽 |
 | `70-play.js` | 공·안내선, 화면 드래그 조준, 지도 |
 | `80-loop.js` | 매 프레임 업데이트·렌더, 깃발 펄럭임, 카메라 |
+| `85-online.js` | 온라인 같이하기: 방 연결·재접속, 다른 사람 샷 보여 주기, 대기실, 초대 |
 | `90-screens.js` | 처음 화면·스테이지 목록·결과·같이하기 화면 전환, 뒤로가기 |
 
 ## 바꾼 뒤 확인

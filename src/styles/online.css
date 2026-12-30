@@ -1,0 +1,20 @@
+/* 온라인 같이하기: 방 만들기·대기실·제한 시간·연결 끊김 */
+.or{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:12px;margin:16px 0 10px}
+.or::before,.or::after{content:'';flex:1;height:1px;background:var(--line)}
+.oninput{width:100%;padding:11px 12px;border-radius:12px;border:2px solid var(--line);font-family:inherit;font-size:16px;background:var(--card);color:var(--ink)}
+.joinrow{display:grid;grid-template-columns:1fr 104px;gap:8px}
+.joinrow .oninput{text-transform:uppercase;letter-spacing:6px;font-weight:700;text-align:center}
+.joinrow .oninput::placeholder{letter-spacing:0;font-weight:400}
+.joinrow .ghost{margin:0;height:auto}
+.onmsg{min-height:18px;text-align:center;font-size:13px;color:var(--accent);margin-top:8px}
+.lbcode{text-align:center;font-family:var(--font-title);font-size:58px;letter-spacing:8px;text-indent:8px;color:var(--deep);line-height:1.1;margin:8px 0 2px;user-select:text;-webkit-user-select:text}
+.res-line.empty{color:var(--muted);background:transparent;border:2px dashed var(--line);justify-content:center;padding:7px}
+.res-line.off{opacity:.5}
+.lbtag{font-size:12px;color:var(--muted)}
+.big:disabled{background:#b9b4a4;box-shadow:0 4px 0 #8f8a7a;font-size:18px}
+#turnT{position:absolute;top:10px;left:50%;transform:translateX(-50%);background:var(--overlay);color:#fff;font-size:13px;font-weight:700;border-radius:99px;padding:5px 13px;white-space:nowrap;display:none;z-index:5;pointer-events:none}
+#turnT.on{display:block}
+#turnT.hot{background:var(--accent)}
+#netBar{position:absolute;left:0;right:0;top:0;background:var(--accent);color:#fff;text-align:center;font-size:13px;font-weight:700;padding:calc(6px + env(safe-area-inset-top)) 10px 6px;z-index:40;display:none}
+#netBar.on{display:block}
+.pchip.out{opacity:.45;text-decoration:line-through}

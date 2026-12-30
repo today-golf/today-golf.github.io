@@ -36,6 +36,10 @@ h1 span{color:var(--acc)}
 .f .ic{font-size:22px;width:40px;height:40px;border-radius:12px;background:#1f4c33;display:flex;align-items:center;justify-content:center;flex:none}
 .f b{display:block;font-size:15px;margin-bottom:3px}
 .f p{color:var(--sub);font-size:13px;line-height:1.55}
+#invite{display:none;background:var(--panel);border:2px solid var(--acc);border-radius:20px;padding:20px 18px;margin-bottom:18px}
+#invite p{color:var(--sub);font-size:14px;line-height:1.6}
+#invite .code{font-size:46px;font-weight:900;letter-spacing:8px;text-indent:8px;color:var(--acc);margin:4px 0 12px;user-select:all;-webkit-user-select:all}
+#invite .open{display:block;background:var(--acc);color:#3a2600;font-weight:800;font-size:17px;border-radius:14px;padding:14px;text-decoration:none;margin-bottom:10px}
 footer{margin-top:34px;font-size:12px;color:#6f8a79;line-height:1.9}
 footer a{color:#93ab9c;text-decoration:none}
 </style>
@@ -45,6 +49,13 @@ footer a{color:#93ab9c;text-decoration:none}
   <img class="hero" src="apple-touch-icon.png" alt="" width="168" height="168">
   <h1>오늘부터 <span>골퍼</span></h1>
   <p class="tag">바람·클럽·타점으로 배우는 골프 첫걸음<br>필드에 나가기 전에 게임으로 먼저 익혀 보세요</p>
+
+  <section id="invite">
+    <p>친구가 같이 치자고 초대했어요!</p>
+    <div class="code" id="inviteCode"></div>
+    <a class="open" id="inviteOpen" href="#">앱에서 열기</a>
+    <p>앱이 없다면 먼저 받아 주세요. 앱에서 <b>같이하기</b>를 누르고 위 코드를 넣어도 돼요.</p>
+  </section>
 
   <div class="stores" id="stores">
     <a class="store" id="appStore" href="#" target="_blank" rel="noopener">
@@ -61,7 +72,7 @@ footer a{color:#93ab9c;text-decoration:none}
     <div class="f"><span class="ic">🍃</span><div><b>바람 읽기</b><p>턴마다 바뀔 수도 있는 바람. 맞바람·뒷바람·옆바람이 공을 어떻게 바꾸는지 직접 느껴 봐요.</p></div></div>
     <div class="f"><span class="ic">🏌️</span><div><b>클럽 고르기</b><p>드라이버부터 퍼터까지 8가지 클럽. 남은 거리에 맞는 클럽과 타점을 골라요.</p></div></div>
     <div class="f"><span class="ic">🎯</span><div><b>퍼펙트존</b><p>거리에 맞춰 위치가 바뀌는 퍼펙트존을 맞추면 크리티컬! 정확하게, 더 멀리.</p></div></div>
-    <div class="f"><span class="ic">👥</span><div><b>혼자 또는 함께</b><p>홀 수를 정해 혼자 연습하거나, 친구와 번갈아 치며 스코어를 겨뤄요.</p></div></div>
+    <div class="f"><span class="ic">👥</span><div><b>혼자 또는 함께</b><p>홀 수를 정해 혼자 연습하거나, 친구 최대 4명이 각자 폰으로 온라인에서 스코어를 겨뤄요.</p></div></div>
   </section>
 
   <footer>
@@ -74,6 +85,14 @@ footer a{color:#93ab9c;text-decoration:none}
 // 아직 출시 전인 스토어는 SOON을 true로 두면 "출시 예정"으로 보여요.
 var APP_STORE = '';
 var SOON = { ios: true, android: true };
+// 초대 링크(?room=ABCD): 코드와 "앱에서 열기"를 보여 준다
+(function(){
+  var m=/[?&]room=([A-HJ-NP-Za-hj-np-z]{4})(?:&|$)/.exec(location.search); if(!m) return;
+  var code=m[1].toUpperCase();
+  document.getElementById('inviteCode').textContent=code;
+  document.getElementById('inviteOpen').href='todaygolf://room/'+code;
+  document.getElementById('invite').style.display='block';
+})();
 (function(){
   var ios=document.getElementById('appStore'), play=document.getElementById('playStore');
   function soon(el){ el.classList.add('soon'); el.removeAttribute('href'); el.insertAdjacentHTML('beforeend','<span class="badge">출시 예정</span>'); }

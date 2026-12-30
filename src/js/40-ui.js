@@ -17,12 +17,12 @@ function updateHUD(){
   const C=G.course,p=cur();
   $('#hTxt').textContent=G.stage?`STAGE ${G.stage.n}${G.stage.holes>1?` · ${G.hi+1}/${G.stage.holes}`:''}`:`HOLE ${G.hi+1}/${G.setup.holes}`;
   $('#parTxt').textContent=`PAR ${C.par} · ${Math.round(dist(C.tee,C.pin))}m`;
-  if(p){$('#whoDot').style.background=p.color;$('#whoTxt').textContent=p.name;$('#strokeTxt').textContent=`${p.strokes+1}번째 샷 · 현재 ${p.strokes}타`}
+  if(p){$('#whoDot').style.background=p.color;$('#whoTxt').textContent=p.name;$('#strokeTxt').textContent=`${p.strokes+1}번째 샷`}
   if(G.training){const T=G.training;$('#hTxt').textContent=`훈련 ${Math.min(T.k+1,DRILL_SHOTS)}/${DRILL_SHOTS}`;$('#parTxt').textContent=DRILLS[T.type].name;$('#whoTxt').textContent=`${T.pts.reduce((a,b)=>a+b,0)}점`;$('#strokeTxt').textContent=`최대 ${DRILL_SHOTS*3}점`}
   $('#wSpd').textContent=G.wind.spd.toFixed(1)+' m/s';
   if(G.players.length>1){
     $('#plist').innerHTML=G.players.map((q,i)=>{const tot=q.scores.reduce((a,b)=>a+b,0);const pt=G.parHist.slice(0,q.scores.length).reduce((a,b)=>a+b,0);
-      return`<div class="pchip ${q===p?'cur':''} ${q.done?'done':''}"><span class="dot" style="background:${q.color}"></span>${esc(q.name)} <span style="opacity:.8">${q.done?'✓':q.strokes+'타'}</span><span style="opacity:.6">${q.scores.length?fmtPar(tot-pt):''}</span></div>`}).join('');
+      return`<div class="pchip ${q===p?'cur':''} ${q.done?'done':''} ${q.left?'out':''}"><span class="dot" style="background:${q.color}"></span>${esc(q.name)} <span style="opacity:.8">${q.left?'기권':q.on===false?'끊김':q.done?'✓':q.strokes+'타'}</span><span style="opacity:.6">${q.scores.length?fmtPar(tot-pt):''}</span></div>`}).join('');
   }
 }
 function updateInfo(){

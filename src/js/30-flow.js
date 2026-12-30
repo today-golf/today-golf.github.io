@@ -1,6 +1,6 @@
 /* ================== 게임 흐름 ================== */
 function startGame(){
-  const S=G.setup;G.training=null;
+  const S=G.setup;G.training=null;G.online=null;
   if(G.stage)S.holes=G.stage.holes;
   const names=G.stage?['나']:S.names.slice(0,S.count).map((n,i)=>n.trim()||`플레이어${i+1}`);
   G.players=names.map((n,i)=>({name:n,color:PCOL[i],scores:[],strokes:0,pos:{x:0,y:0},lie:'tee',done:false}));
@@ -86,8 +86,10 @@ function stopSwing(){
   }
   setTimeout(()=>{$('#gauge').classList.remove('on')},650);
   G.phase='swing';G.swingT=0;G.swingFrom=G.swingAng||0;
+  if(G.online)netShot();
 }
 function finishShot(){
+  if(!G.shot)return;
   const p=cur(),s=G.shot,res=s.roll.res,c=s.club;
   p.strokes++;
   if(G.training)return finishDrill();
@@ -118,7 +120,7 @@ function finishShot(){
   if(!p.done&&p.strokes>=G.course.par*2){p.done=true;p.picked=true;msg=`${p.name} — 더블파(양파)로 홀 종료`;hold=1800}
   toast(msg,hold);
   updateHUD();
-  const P=G.players;setTimeout(()=>{if(G.players===P)nextTurn()},hold+150);
+  const P=G.players,N=NET.play,O=G.online;setTimeout(()=>{if(O){if(G.online&&NET.play===N)netAfterShot()}else if(G.players===P)nextTurn()},hold+150);
 }
 function nextTurn(){
   G.oi++;
@@ -147,18 +149,18 @@ function showCard(peek){
     $('#cardTitle').textContent=D.name;$('#cardTbl').innerHTML='';$('#cardHint').innerHTML=`점수 기준: ${D.goal}`;
     $('#cardRes').innerHTML=T.pts.map((x,i)=>`<div class="res-line"><b>${i+1}번째 샷</b><span class="tag">${x}점</span></div>`).join('')||'<div class="res-line"><b>아직 친 샷이 없어요</b></div>';
     $('#cardNext').style.display='none';$('#cardClose').style.display=$('#cardQuit').style.display='block';$('#card').classList.add('on');return}
-  const last=G.hi>=G.setup.holes-1;
+  const last=G.hi>=G.setup.holes-1||(!!G.online&&NET.s.phase==='over');
   const C=G.course;
   $('#cardTitle').textContent=peek?'스코어카드':(last?'최종 결과':`HOLE ${G.hi+1} 결과`);
   let res='';
   if(!peek){
     const rows=G.players.map((p,i)=>({p,i,tot:p.scores.reduce((a,b)=>a+b,0)}));
     if(last){
-      rows.sort((a,b)=>a.tot-b.tot);
-      const parTot=G.parHist.slice(0,G.hi+1).reduce((a,b)=>a+b,0);
-      res=rows.map((r,k)=>`<div class="res-line"><span style="font-family:'Black Han Sans';width:22px">${k+1}</span><span class="dot" style="background:${r.p.color}"></span><b>${esc(r.p.name)}</b><span class="tag">${r.tot}타 (${fmtPar(r.tot-parTot)})</span></div>`).join('');
+      rows.sort((a,b)=>(a.p.left?1:0)-(b.p.left?1:0)||a.tot-b.tot);
+      const parTot=n=>G.parHist.slice(0,n).reduce((a,b)=>a+b,0);
+      res=rows.map((r,k)=>`<div class="res-line"><span style="font-family:'Black Han Sans';width:22px">${k+1}</span><span class="dot" style="background:${r.p.color}"></span><b>${esc(r.p.name)}</b><span class="tag">${r.p.left?'기권':r.p.scores.length?`${r.tot}타 (${fmtPar(r.tot-parTot(r.p.scores.length))})`:'-'}</span></div>`).join('');
     }else{
-      res=rows.map(r=>{const s=r.p.strokes,d=s-C.par;const nm=r.p.picked?'더블파':(s===1?'홀인원':scoreName(d));return`<div class="res-line"><span class="dot" style="background:${r.p.color}"></span><b>${esc(r.p.name)}</b><span style="color:#6b7a70;font-size:12px">${s}타</span><span class="tag">${nm}</span></div>`}).join('');
+      res=rows.filter(r=>!r.p.left).map(r=>{const s=r.p.strokes,d=s-C.par;const nm=r.p.picked?'더블파':(s===1?'홀인원':scoreName(d));return`<div class="res-line"><span class="dot" style="background:${r.p.color}"></span><b>${esc(r.p.name)}</b><span style="color:#6b7a70;font-size:12px">${s}타</span><span class="tag">${nm}</span></div>`}).join('');
     }
   }
   $('#cardRes').innerHTML=res;
@@ -174,7 +176,7 @@ function showCard(peek){
   $('#cardTbl').innerHTML=h;
   $('#cardHint').innerHTML=peek?'':(last?'💡 <b>스코어 용어</b> — 파보다 1타 적으면 버디, 2타 이글, 3타 알바트로스. 1타 많으면 보기, 2타 더블 보기.':(G.players.length>1?'💡 다음 홀은 이번 홀 성적이 가장 좋은 사람이 먼저 쳐요. 이걸 <b>아너(Honor)</b>라고 해요.':'💡 파(Par)는 그 홀을 끝내는 기준 타수예요.'));
   $('#cardNext').style.display=peek?'none':'block';
-  $('#cardNext').textContent=last?'다시 하기':'다음 홀';
+  $('#cardNext').disabled=false;$('#cardNext').textContent=last?'처음으로':'다음 홀';
   $('#cardClose').style.display=peek?'block':'none';$('#cardQuit').style.display=peek?'block':'none';
   $('#card').classList.add('on');
 }
